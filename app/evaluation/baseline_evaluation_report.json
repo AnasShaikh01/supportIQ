@@ -1,0 +1,1586 @@
+[
+  {
+    "threshold": 0.5,
+    "top_k": 5,
+    "total_cases": 40,
+    "in_domain_count": 35,
+    "ood_count": 5,
+    "execution_error_count": 0,
+    "metrics": {
+      "precision_at_k": 0.2857,
+      "recall_at_k": 0.9571,
+      "mrr": 0.8476,
+      "hit_rate": 0.9714,
+      "rejection_rate": 0.2,
+      "avg_latency_ms": 4110.0
+    },
+    "category_breakdown": {
+      "semantic": {
+        "count": 8,
+        "precision_at_k": 0.2,
+        "recall_at_k": 0.9375,
+        "mrr": 0.6458,
+        "hit_rate": 1.0
+      },
+      "keyword": {
+        "count": 6,
+        "precision_at_k": 0.1667,
+        "recall_at_k": 0.8333,
+        "mrr": 0.8333,
+        "hit_rate": 0.8333
+      },
+      "factual": {
+        "count": 8,
+        "precision_at_k": 0.225,
+        "recall_at_k": 1.0,
+        "mrr": 0.875,
+        "hit_rate": 1.0
+      },
+      "multi_chunk": {
+        "count": 5,
+        "precision_at_k": 0.4,
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "hit_rate": 1.0
+      },
+      "multi_intent": {
+        "count": 5,
+        "precision_at_k": 0.4,
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "hit_rate": 1.0
+      },
+      "conflicting": {
+        "count": 3,
+        "precision_at_k": 0.5333,
+        "recall_at_k": 1.0,
+        "mrr": 0.8333,
+        "hit_rate": 1.0
+      },
+      "out_of_domain": {
+        "count": 5,
+        "rejection_rate": 0.2
+      }
+    },
+    "failed_cases": [
+      {
+        "test_id": "TC_06",
+        "category": "semantic",
+        "query": "I accidentally typed the wrong password too many times and now I am locked out.",
+        "precision": 0.2,
+        "recall": 0.5,
+        "mrr": 1.0,
+        "missing_chunks": [
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_1"
+        ],
+        "irrelevant_chunks": [
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_28",
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_15",
+          "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1",
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_27"
+        ],
+        "retrieved_scores": {
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_0": 0.6108,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_28": 0.5929,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_15": 0.5483,
+          "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1": 0.547,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_27": 0.5344
+        }
+      },
+      {
+        "test_id": "TC_11",
+        "category": "keyword",
+        "query": "ERR_DOC_EMPTY_TEXT rasterized PDF",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1"
+        ],
+        "irrelevant_chunks": [
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_3",
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_9",
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_10",
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_19",
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_12"
+        ],
+        "retrieved_scores": {
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_3": 0.6447,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_9": 0.6253,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_10": 0.6189,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_19": 0.6152,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_12": 0.6067
+        }
+      },
+      {
+        "test_id": "TC_37",
+        "category": "out_of_domain",
+        "query": "Write a Python function to reverse a linked list using two pointers.",
+        "reason": "False positive on out-of-domain query",
+        "irrelevant_chunks": {
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_14": 0.6355,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_5": 0.619,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_24": 0.6171,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_11": 0.6128,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_8": 0.611
+        }
+      },
+      {
+        "test_id": "TC_38",
+        "category": "out_of_domain",
+        "query": "Can I book a flight from Mumbai to Bengaluru using my store wallet balance?",
+        "reason": "False positive on out-of-domain query",
+        "irrelevant_chunks": {
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_0": 0.6823,
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1": 0.6684,
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1": 0.6467,
+          "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_1": 0.592,
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0": 0.57
+        }
+      },
+      {
+        "test_id": "TC_39",
+        "category": "out_of_domain",
+        "query": "What are the side effects of taking creatine monohydrate before a gym workout?",
+        "reason": "False positive on out-of-domain query",
+        "irrelevant_chunks": {
+          "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1": 0.5417,
+          "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_1": 0.5169,
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_1": 0.5096,
+          "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_0": 0.5058,
+          "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_0": 0.5003
+        }
+      },
+      {
+        "test_id": "TC_40",
+        "category": "out_of_domain",
+        "query": "How do I apply for a Schengen tourist visa from India?",
+        "reason": "False positive on out-of-domain query",
+        "irrelevant_chunks": {
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1": 0.5349,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_22": 0.5166,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_21": 0.5142,
+          "c6ab238f0691da82ff9be98e6a202c86aef3bb7fe51c17f36a11beb953cbea9c_2": 0.5113,
+          "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_1": 0.5062
+        }
+      }
+    ],
+    "execution_errors": []
+  },
+  {
+    "threshold": 0.55,
+    "top_k": 5,
+    "total_cases": 40,
+    "in_domain_count": 35,
+    "ood_count": 5,
+    "execution_error_count": 0,
+    "metrics": {
+      "precision_at_k": 0.2995,
+      "recall_at_k": 0.9571,
+      "mrr": 0.8476,
+      "hit_rate": 0.9714,
+      "rejection_rate": 0.6,
+      "avg_latency_ms": 1666.33
+    },
+    "category_breakdown": {
+      "semantic": {
+        "count": 8,
+        "precision_at_k": 0.2438,
+        "recall_at_k": 0.9375,
+        "mrr": 0.6458,
+        "hit_rate": 1.0
+      },
+      "keyword": {
+        "count": 6,
+        "precision_at_k": 0.1667,
+        "recall_at_k": 0.8333,
+        "mrr": 0.8333,
+        "hit_rate": 0.8333
+      },
+      "factual": {
+        "count": 8,
+        "precision_at_k": 0.2417,
+        "recall_at_k": 1.0,
+        "mrr": 0.875,
+        "hit_rate": 1.0
+      },
+      "multi_chunk": {
+        "count": 5,
+        "precision_at_k": 0.4,
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "hit_rate": 1.0
+      },
+      "multi_intent": {
+        "count": 5,
+        "precision_at_k": 0.4,
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "hit_rate": 1.0
+      },
+      "conflicting": {
+        "count": 3,
+        "precision_at_k": 0.5333,
+        "recall_at_k": 1.0,
+        "mrr": 0.8333,
+        "hit_rate": 1.0
+      },
+      "out_of_domain": {
+        "count": 5,
+        "rejection_rate": 0.6
+      }
+    },
+    "failed_cases": [
+      {
+        "test_id": "TC_06",
+        "category": "semantic",
+        "query": "I accidentally typed the wrong password too many times and now I am locked out.",
+        "precision": 0.5,
+        "recall": 0.5,
+        "mrr": 1.0,
+        "missing_chunks": [
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_1"
+        ],
+        "irrelevant_chunks": [
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_28"
+        ],
+        "retrieved_scores": {
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_0": 0.6108,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_28": 0.5929
+        }
+      },
+      {
+        "test_id": "TC_11",
+        "category": "keyword",
+        "query": "ERR_DOC_EMPTY_TEXT rasterized PDF",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1"
+        ],
+        "irrelevant_chunks": [
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_3",
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_9",
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_10",
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_19",
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_12"
+        ],
+        "retrieved_scores": {
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_3": 0.6447,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_9": 0.6253,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_10": 0.6189,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_19": 0.6152,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_12": 0.6067
+        }
+      },
+      {
+        "test_id": "TC_37",
+        "category": "out_of_domain",
+        "query": "Write a Python function to reverse a linked list using two pointers.",
+        "reason": "False positive on out-of-domain query",
+        "irrelevant_chunks": {
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_14": 0.6355,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_5": 0.619,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_24": 0.6171,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_11": 0.6128,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_8": 0.611
+        }
+      },
+      {
+        "test_id": "TC_38",
+        "category": "out_of_domain",
+        "query": "Can I book a flight from Mumbai to Bengaluru using my store wallet balance?",
+        "reason": "False positive on out-of-domain query",
+        "irrelevant_chunks": {
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_0": 0.6823,
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1": 0.6684,
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1": 0.6467,
+          "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_1": 0.592,
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0": 0.57
+        }
+      }
+    ],
+    "execution_errors": []
+  },
+  {
+    "threshold": 0.6,
+    "top_k": 5,
+    "total_cases": 40,
+    "in_domain_count": 35,
+    "ood_count": 5,
+    "execution_error_count": 0,
+    "metrics": {
+      "precision_at_k": 0.3976,
+      "recall_at_k": 0.9571,
+      "mrr": 0.8476,
+      "hit_rate": 0.9714,
+      "rejection_rate": 0.6,
+      "avg_latency_ms": 2392.9
+    },
+    "category_breakdown": {
+      "semantic": {
+        "count": 8,
+        "precision_at_k": 0.4375,
+        "recall_at_k": 0.9375,
+        "mrr": 0.6458,
+        "hit_rate": 1.0
+      },
+      "keyword": {
+        "count": 6,
+        "precision_at_k": 0.3222,
+        "recall_at_k": 0.8333,
+        "mrr": 0.8333,
+        "hit_rate": 0.8333
+      },
+      "factual": {
+        "count": 8,
+        "precision_at_k": 0.2854,
+        "recall_at_k": 1.0,
+        "mrr": 0.875,
+        "hit_rate": 1.0
+      },
+      "multi_chunk": {
+        "count": 5,
+        "precision_at_k": 0.4,
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "hit_rate": 1.0
+      },
+      "multi_intent": {
+        "count": 5,
+        "precision_at_k": 0.52,
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "hit_rate": 1.0
+      },
+      "conflicting": {
+        "count": 3,
+        "precision_at_k": 0.5333,
+        "recall_at_k": 1.0,
+        "mrr": 0.8333,
+        "hit_rate": 1.0
+      },
+      "out_of_domain": {
+        "count": 5,
+        "rejection_rate": 0.6
+      }
+    },
+    "failed_cases": [
+      {
+        "test_id": "TC_06",
+        "category": "semantic",
+        "query": "I accidentally typed the wrong password too many times and now I am locked out.",
+        "precision": 1.0,
+        "recall": 0.5,
+        "mrr": 1.0,
+        "missing_chunks": [
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_0": 0.6108
+        }
+      },
+      {
+        "test_id": "TC_11",
+        "category": "keyword",
+        "query": "ERR_DOC_EMPTY_TEXT rasterized PDF",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1"
+        ],
+        "irrelevant_chunks": [
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_3",
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_9",
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_10",
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_19",
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_12"
+        ],
+        "retrieved_scores": {
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_3": 0.6447,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_9": 0.6253,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_10": 0.6189,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_19": 0.6152,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_12": 0.6067
+        }
+      },
+      {
+        "test_id": "TC_37",
+        "category": "out_of_domain",
+        "query": "Write a Python function to reverse a linked list using two pointers.",
+        "reason": "False positive on out-of-domain query",
+        "irrelevant_chunks": {
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_14": 0.6355,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_5": 0.619,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_24": 0.6171,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_11": 0.6128,
+          "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_8": 0.611
+        }
+      },
+      {
+        "test_id": "TC_38",
+        "category": "out_of_domain",
+        "query": "Can I book a flight from Mumbai to Bengaluru using my store wallet balance?",
+        "reason": "False positive on out-of-domain query",
+        "irrelevant_chunks": {
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_0": 0.6823,
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1": 0.6684,
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1": 0.6467
+        }
+      }
+    ],
+    "execution_errors": []
+  },
+  {
+    "threshold": 0.65,
+    "top_k": 5,
+    "total_cases": 40,
+    "in_domain_count": 35,
+    "ood_count": 5,
+    "execution_error_count": 0,
+    "metrics": {
+      "precision_at_k": 0.5281,
+      "recall_at_k": 0.819,
+      "mrr": 0.7667,
+      "hit_rate": 0.8571,
+      "rejection_rate": 0.8,
+      "avg_latency_ms": 2037.29
+    },
+    "category_breakdown": {
+      "semantic": {
+        "count": 8,
+        "precision_at_k": 0.1708,
+        "recall_at_k": 0.5,
+        "mrr": 0.2917,
+        "hit_rate": 0.5
+      },
+      "keyword": {
+        "count": 6,
+        "precision_at_k": 0.75,
+        "recall_at_k": 0.8333,
+        "mrr": 0.8333,
+        "hit_rate": 0.8333
+      },
+      "factual": {
+        "count": 8,
+        "precision_at_k": 0.5062,
+        "recall_at_k": 1.0,
+        "mrr": 0.875,
+        "hit_rate": 1.0
+      },
+      "multi_chunk": {
+        "count": 5,
+        "precision_at_k": 0.6133,
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "hit_rate": 1.0
+      },
+      "multi_intent": {
+        "count": 5,
+        "precision_at_k": 0.8,
+        "recall_at_k": 0.8,
+        "mrr": 1.0,
+        "hit_rate": 1.0
+      },
+      "conflicting": {
+        "count": 3,
+        "precision_at_k": 0.5,
+        "recall_at_k": 0.8889,
+        "mrr": 0.8333,
+        "hit_rate": 1.0
+      },
+      "out_of_domain": {
+        "count": 5,
+        "rejection_rate": 0.8
+      }
+    },
+    "failed_cases": [
+      {
+        "test_id": "TC_02",
+        "category": "semantic",
+        "query": "I took the tags off and wore the shirt once, can I still send it back?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_03",
+        "category": "semantic",
+        "query": "Nobody was home when the delivery guy came three times, what happens to my order now?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_06",
+        "category": "semantic",
+        "query": "I accidentally typed the wrong password too many times and now I am locked out.",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_0",
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_07",
+        "category": "semantic",
+        "query": "I lost my phone with Google Authenticator and also lost my backup codes. How do I get back in?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_0"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_11",
+        "category": "keyword",
+        "query": "ERR_DOC_EMPTY_TEXT rasterized PDF",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_28",
+        "category": "multi_intent",
+        "query": "Can I exchange a shirt for a larger size, and will I be charged \u20b999 shipping for returning due to size?",
+        "precision": 0.333,
+        "recall": 0.5,
+        "mrr": 1.0,
+        "missing_chunks": [
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_2"
+        ],
+        "irrelevant_chunks": [
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0",
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1"
+        ],
+        "retrieved_scores": {
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1": 0.7422,
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0": 0.6832,
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1": 0.6566
+        }
+      },
+      {
+        "test_id": "TC_29",
+        "category": "multi_intent",
+        "query": "How do I enable TOTP two-factor authentication, and how do I permanently delete my account afterwards?",
+        "precision": 1.0,
+        "recall": 0.5,
+        "mrr": 1.0,
+        "missing_chunks": [
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_0": 0.7448
+        }
+      },
+      {
+        "test_id": "TC_33",
+        "category": "conflicting",
+        "query": "What is the return window for items I buy?",
+        "precision": 0.5,
+        "recall": 0.667,
+        "mrr": 1.0,
+        "missing_chunks": [
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1"
+        ],
+        "irrelevant_chunks": [
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_2",
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1"
+        ],
+        "retrieved_scores": {
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0": 0.8085,
+          "9d1f439390296fdd9c9077723408ac7e4668b5d550e0b67777c7181b92d7d68c_0": 0.7275,
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_2": 0.7212,
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1": 0.7167
+        }
+      },
+      {
+        "test_id": "TC_38",
+        "category": "out_of_domain",
+        "query": "Can I book a flight from Mumbai to Bengaluru using my store wallet balance?",
+        "reason": "False positive on out-of-domain query",
+        "irrelevant_chunks": {
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_0": 0.6823,
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1": 0.6684
+        }
+      }
+    ],
+    "execution_errors": []
+  },
+  {
+    "threshold": 0.7,
+    "top_k": 5,
+    "total_cases": 40,
+    "in_domain_count": 35,
+    "ood_count": 5,
+    "execution_error_count": 0,
+    "metrics": {
+      "precision_at_k": 0.431,
+      "recall_at_k": 0.4381,
+      "mrr": 0.5286,
+      "hit_rate": 0.5429,
+      "rejection_rate": 1.0,
+      "avg_latency_ms": 1001.55
+    },
+    "category_breakdown": {
+      "semantic": {
+        "count": 8,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "mrr": 0.0,
+        "hit_rate": 0.0
+      },
+      "keyword": {
+        "count": 6,
+        "precision_at_k": 0.25,
+        "recall_at_k": 0.3333,
+        "mrr": 0.3333,
+        "hit_rate": 0.3333
+      },
+      "factual": {
+        "count": 8,
+        "precision_at_k": 0.4167,
+        "recall_at_k": 0.5,
+        "mrr": 0.5,
+        "hit_rate": 0.5
+      },
+      "multi_chunk": {
+        "count": 5,
+        "precision_at_k": 0.8,
+        "recall_at_k": 0.8,
+        "mrr": 1.0,
+        "hit_rate": 1.0
+      },
+      "multi_intent": {
+        "count": 5,
+        "precision_at_k": 1.0,
+        "recall_at_k": 0.7,
+        "mrr": 1.0,
+        "hit_rate": 1.0
+      },
+      "conflicting": {
+        "count": 3,
+        "precision_at_k": 0.4167,
+        "recall_at_k": 0.6111,
+        "mrr": 0.8333,
+        "hit_rate": 1.0
+      },
+      "out_of_domain": {
+        "count": 5,
+        "rejection_rate": 1.0
+      }
+    },
+    "failed_cases": [
+      {
+        "test_id": "TC_01",
+        "category": "semantic",
+        "query": "When will the cash come back to my bank account?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_02",
+        "category": "semantic",
+        "query": "I took the tags off and wore the shirt once, can I still send it back?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_03",
+        "category": "semantic",
+        "query": "Nobody was home when the delivery guy came three times, what happens to my order now?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_04",
+        "category": "semantic",
+        "query": "My auto-debit payment bounced because my card expired, will my team lose access right away?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_05",
+        "category": "semantic",
+        "query": "If I switch from Pro to the free plan halfway through the month, do I get money back for unused days?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_0"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_06",
+        "category": "semantic",
+        "query": "I accidentally typed the wrong password too many times and now I am locked out.",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_0",
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_07",
+        "category": "semantic",
+        "query": "I lost my phone with Google Authenticator and also lost my backup codes. How do I get back in?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_0"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_08",
+        "category": "semantic",
+        "query": "We think our production API key got leaked on GitHub, how do we replace it without breaking our live app?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_0"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_10",
+        "category": "keyword",
+        "query": "ERR_AUTH_403 X-Signature-256 HMAC",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_11",
+        "category": "keyword",
+        "query": "ERR_DOC_EMPTY_TEXT rasterized PDF",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_13",
+        "category": "keyword",
+        "query": "RTO POD dispute 3PL",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_14",
+        "category": "keyword",
+        "query": "DPDP Act 2023 soft-delete quarantine",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_15",
+        "category": "factual",
+        "query": "Within how many hours do I have to report a broken or wrong delivery?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_17",
+        "category": "factual",
+        "query": "What is the minimum order value for free shipping and how much extra does COD cost?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_0"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_20",
+        "category": "factual",
+        "query": "What is the API rate limit per minute for a Pro workspace?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_0",
+          "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1"
+        ],
+        "irrelevant_chunks": [
+          "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_0"
+        ],
+        "retrieved_scores": {
+          "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_0": 0.7199
+        }
+      },
+      {
+        "test_id": "TC_22",
+        "category": "factual",
+        "query": "How many devices can stay logged into a Starter account at the same time?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_25",
+        "category": "multi_chunk",
+        "query": "What are the delivery timelines for metro vs remote pin codes, and what happens if the courier fails 3 delivery attempts?",
+        "precision": 1.0,
+        "recall": 0.5,
+        "mrr": 1.0,
+        "missing_chunks": [
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_0"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1": 0.7634
+        }
+      },
+      {
+        "test_id": "TC_26",
+        "category": "multi_chunk",
+        "query": "How do I upgrade my subscription tier and can I get a refund on an annual plan?",
+        "precision": 1.0,
+        "recall": 0.5,
+        "mrr": 1.0,
+        "missing_chunks": [
+          "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {
+          "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_0": 0.7089
+        }
+      },
+      {
+        "test_id": "TC_28",
+        "category": "multi_intent",
+        "query": "Can I exchange a shirt for a larger size, and will I be charged \u20b999 shipping for returning due to size?",
+        "precision": 1.0,
+        "recall": 0.5,
+        "mrr": 1.0,
+        "missing_chunks": [
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_2"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1": 0.7422
+        }
+      },
+      {
+        "test_id": "TC_29",
+        "category": "multi_intent",
+        "query": "How do I enable TOTP two-factor authentication, and how do I permanently delete my account afterwards?",
+        "precision": 1.0,
+        "recall": 0.5,
+        "mrr": 1.0,
+        "missing_chunks": [
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_0": 0.7448
+        }
+      },
+      {
+        "test_id": "TC_31",
+        "category": "multi_intent",
+        "query": "When is the daily dispatch cutoff time for same-day shipping and what value orders need an OTP on delivery?",
+        "precision": 1.0,
+        "recall": 0.5,
+        "mrr": 1.0,
+        "missing_chunks": [
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_0": 0.7486
+        }
+      },
+      {
+        "test_id": "TC_33",
+        "category": "conflicting",
+        "query": "What is the return window for items I buy?",
+        "precision": 0.5,
+        "recall": 0.667,
+        "mrr": 1.0,
+        "missing_chunks": [
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1"
+        ],
+        "irrelevant_chunks": [
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_2",
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1"
+        ],
+        "retrieved_scores": {
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0": 0.8085,
+          "9d1f439390296fdd9c9077723408ac7e4668b5d550e0b67777c7181b92d7d68c_0": 0.7275,
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_2": 0.7212,
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1": 0.7167
+        }
+      },
+      {
+        "test_id": "TC_34",
+        "category": "conflicting",
+        "query": "Do I get my shipping charges refunded when an order is returned?",
+        "precision": 0.25,
+        "recall": 0.5,
+        "mrr": 0.5,
+        "missing_chunks": [
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1"
+        ],
+        "irrelevant_chunks": [
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0",
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_2",
+          "9d1f439390296fdd9c9077723408ac7e4668b5d550e0b67777c7181b92d7d68c_0"
+        ],
+        "retrieved_scores": {
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0": 0.7797,
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1": 0.7753,
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_2": 0.7519,
+          "9d1f439390296fdd9c9077723408ac7e4668b5d550e0b67777c7181b92d7d68c_0": 0.7147
+        }
+      },
+      {
+        "test_id": "TC_35",
+        "category": "conflicting",
+        "query": "What is your refund policy and how many days do I have to claim a refund?",
+        "precision": 0.5,
+        "recall": 0.667,
+        "mrr": 1.0,
+        "missing_chunks": [
+          "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_1"
+        ],
+        "irrelevant_chunks": [
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1",
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_2"
+        ],
+        "retrieved_scores": {
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0": 0.8154,
+          "9d1f439390296fdd9c9077723408ac7e4668b5d550e0b67777c7181b92d7d68c_0": 0.7888,
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1": 0.7678,
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_2": 0.7613
+        }
+      }
+    ],
+    "execution_errors": []
+  },
+  {
+    "threshold": 0.75,
+    "top_k": 5,
+    "total_cases": 40,
+    "in_domain_count": 35,
+    "ood_count": 5,
+    "execution_error_count": 0,
+    "metrics": {
+      "precision_at_k": 0.2238,
+      "recall_at_k": 0.1571,
+      "mrr": 0.2429,
+      "hit_rate": 0.2571,
+      "rejection_rate": 1.0,
+      "avg_latency_ms": 634.4
+    },
+    "category_breakdown": {
+      "semantic": {
+        "count": 8,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "mrr": 0.0,
+        "hit_rate": 0.0
+      },
+      "keyword": {
+        "count": 6,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "mrr": 0.0,
+        "hit_rate": 0.0
+      },
+      "factual": {
+        "count": 8,
+        "precision_at_k": 0.25,
+        "recall_at_k": 0.25,
+        "mrr": 0.25,
+        "hit_rate": 0.25
+      },
+      "multi_chunk": {
+        "count": 5,
+        "precision_at_k": 0.6,
+        "recall_at_k": 0.3,
+        "mrr": 0.6,
+        "hit_rate": 0.6
+      },
+      "multi_intent": {
+        "count": 5,
+        "precision_at_k": 0.2,
+        "recall_at_k": 0.1,
+        "mrr": 0.2,
+        "hit_rate": 0.2
+      },
+      "conflicting": {
+        "count": 3,
+        "precision_at_k": 0.6111,
+        "recall_at_k": 0.5,
+        "mrr": 0.8333,
+        "hit_rate": 1.0
+      },
+      "out_of_domain": {
+        "count": 5,
+        "rejection_rate": 1.0
+      }
+    },
+    "failed_cases": [
+      {
+        "test_id": "TC_01",
+        "category": "semantic",
+        "query": "When will the cash come back to my bank account?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_02",
+        "category": "semantic",
+        "query": "I took the tags off and wore the shirt once, can I still send it back?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_03",
+        "category": "semantic",
+        "query": "Nobody was home when the delivery guy came three times, what happens to my order now?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_04",
+        "category": "semantic",
+        "query": "My auto-debit payment bounced because my card expired, will my team lose access right away?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_05",
+        "category": "semantic",
+        "query": "If I switch from Pro to the free plan halfway through the month, do I get money back for unused days?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_0"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_06",
+        "category": "semantic",
+        "query": "I accidentally typed the wrong password too many times and now I am locked out.",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_0",
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_07",
+        "category": "semantic",
+        "query": "I lost my phone with Google Authenticator and also lost my backup codes. How do I get back in?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_0"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_08",
+        "category": "semantic",
+        "query": "We think our production API key got leaked on GitHub, how do we replace it without breaking our live app?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_0"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_09",
+        "category": "keyword",
+        "query": "COD refund NEFT IMPS",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_10",
+        "category": "keyword",
+        "query": "ERR_AUTH_403 X-Signature-256 HMAC",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_11",
+        "category": "keyword",
+        "query": "ERR_DOC_EMPTY_TEXT rasterized PDF",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_12",
+        "category": "keyword",
+        "query": "15-digit GSTIN IGST CGST SGST invoice",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_13",
+        "category": "keyword",
+        "query": "RTO POD dispute 3PL",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_14",
+        "category": "keyword",
+        "query": "DPDP Act 2023 soft-delete quarantine",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_15",
+        "category": "factual",
+        "query": "Within how many hours do I have to report a broken or wrong delivery?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_16",
+        "category": "factual",
+        "query": "How much shipping fee gets deducted if I return an item because of a size issue?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_17",
+        "category": "factual",
+        "query": "What is the minimum order value for free shipping and how much extra does COD cost?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_0"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_19",
+        "category": "factual",
+        "query": "What is the annual price for the Pro subscription plan?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_0"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_20",
+        "category": "factual",
+        "query": "What is the API rate limit per minute for a Pro workspace?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_0",
+          "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_22",
+        "category": "factual",
+        "query": "How many devices can stay logged into a Starter account at the same time?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_23",
+        "category": "multi_chunk",
+        "query": "How do I start a return as a guest user and what happens if I bought a Buy 2 Get 1 Free combo?",
+        "precision": 1.0,
+        "recall": 0.5,
+        "mrr": 1.0,
+        "missing_chunks": [
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_2": 0.7776
+        }
+      },
+      {
+        "test_id": "TC_24",
+        "category": "multi_chunk",
+        "query": "Explain the full return and refund process from initiating a pickup to getting money back on a credit card.",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0",
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_25",
+        "category": "multi_chunk",
+        "query": "What are the delivery timelines for metro vs remote pin codes, and what happens if the courier fails 3 delivery attempts?",
+        "precision": 1.0,
+        "recall": 0.5,
+        "mrr": 1.0,
+        "missing_chunks": [
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_0"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1": 0.7634
+        }
+      },
+      {
+        "test_id": "TC_26",
+        "category": "multi_chunk",
+        "query": "How do I upgrade my subscription tier and can I get a refund on an annual plan?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_0",
+          "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_27",
+        "category": "multi_chunk",
+        "query": "How do I rotate a compromised API key and what causes webhook signature validation to fail?",
+        "precision": 1.0,
+        "recall": 0.5,
+        "mrr": 1.0,
+        "missing_chunks": [
+          "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_0"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {
+          "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1": 0.757
+        }
+      },
+      {
+        "test_id": "TC_28",
+        "category": "multi_intent",
+        "query": "Can I exchange a shirt for a larger size, and will I be charged \u20b999 shipping for returning due to size?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1",
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_2"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_29",
+        "category": "multi_intent",
+        "query": "How do I enable TOTP two-factor authentication, and how do I permanently delete my account afterwards?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_0",
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_30",
+        "category": "multi_intent",
+        "query": "What password rules do you enforce for email signups and how do I transfer workspace ownership to an Admin?",
+        "precision": 1.0,
+        "recall": 0.5,
+        "mrr": 1.0,
+        "missing_chunks": [
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_0"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {
+          "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_1": 0.7576
+        }
+      },
+      {
+        "test_id": "TC_31",
+        "category": "multi_intent",
+        "query": "When is the daily dispatch cutoff time for same-day shipping and what value orders need an OTP on delivery?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_0",
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_32",
+        "category": "multi_intent",
+        "query": "What is the price of the Pro tier and can I add my GSTIN to an invoice I already paid last week?",
+        "precision": 0.0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "missing_chunks": [
+          "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_0",
+          "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_1"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {}
+      },
+      {
+        "test_id": "TC_33",
+        "category": "conflicting",
+        "query": "What is the return window for items I buy?",
+        "precision": 1.0,
+        "recall": 0.333,
+        "mrr": 1.0,
+        "missing_chunks": [
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1",
+          "9d1f439390296fdd9c9077723408ac7e4668b5d550e0b67777c7181b92d7d68c_0"
+        ],
+        "irrelevant_chunks": [],
+        "retrieved_scores": {
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0": 0.8085
+        }
+      },
+      {
+        "test_id": "TC_34",
+        "category": "conflicting",
+        "query": "Do I get my shipping charges refunded when an order is returned?",
+        "precision": 0.333,
+        "recall": 0.5,
+        "mrr": 0.5,
+        "missing_chunks": [
+          "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1"
+        ],
+        "irrelevant_chunks": [
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0",
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_2"
+        ],
+        "retrieved_scores": {
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0": 0.7797,
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1": 0.7753,
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_2": 0.7519
+        }
+      },
+      {
+        "test_id": "TC_35",
+        "category": "conflicting",
+        "query": "What is your refund policy and how many days do I have to claim a refund?",
+        "precision": 0.5,
+        "recall": 0.667,
+        "mrr": 1.0,
+        "missing_chunks": [
+          "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_1"
+        ],
+        "irrelevant_chunks": [
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1",
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_2"
+        ],
+        "retrieved_scores": {
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0": 0.8154,
+          "9d1f439390296fdd9c9077723408ac7e4668b5d550e0b67777c7181b92d7d68c_0": 0.7888,
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1": 0.7678,
+          "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_2": 0.7613
+        }
+      }
+    ],
+    "execution_errors": []
+  }
+]

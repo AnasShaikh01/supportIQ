@@ -7,6 +7,7 @@ from app.core.config import settings
 from app.db.session import get_db
 from app.services.knowledge_service import knowledge_service
 from app.ingestion.loader import DocumentExtractionError
+from app.retrieval.schemas import RetrievalQuery, RetrievalResponse
 
 logger = logging.getLogger(__name__)
 app = FastAPI(title=settings.PROJECT_NAME)
@@ -35,10 +36,7 @@ def health_check(db: Session = Depends(get_db)):
     response_model=IngestionResponse,
     status_code=status.HTTP_201_CREATED
 )
-def ingest_file(
-    file: UploadFile = File(...), 
-    db: Session = Depends(get_db)
-):
+def ingest_file(file: UploadFile = File(...), db: Session = Depends(get_db)):
     if not file.filename:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -70,6 +68,7 @@ def ingest_file(
     try:
         return knowledge_service.ingest_document(db, file.filename, bytes(file_bytes))
     except ValueError as ve:
+        # For ingestion, keeping ValueError as 400 since it mostly comes from validation
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(ve))
     except DocumentExtractionError as de:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(de))
@@ -78,4 +77,36 @@ def ingest_file(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Internal ingestion failure. Please try again later."
+        )
+
+@app.post(
+    f"{settings.API_V1_STR}/retrieve",
+    response_model=RetrievalResponse,
+    status_code=status.HTTP_200_OK
+)
+def retrieve_context(request: RetrievalQuery, db: Session = Depends(get_db)):
+    try:
+        return knowledge_service.retrieve_knowledge(db, request)
+    except ValueError as ve:
+        error_msg = str(ve).lower()
+        # Distinguish client validation errors from internal ValueErrors
+        if "query cannot be empty" in error_msg:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(ve))
+        else:
+            logger.error(f"Internal retrieval ValueError: {str(ve)}")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
+                detail="Internal server error during retrieval processing."
+            )
+    except RuntimeError as re:
+        logger.error(f"Retrieval system error: {str(re)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
+            detail="Internal server error during retrieval."
+        )
+    except Exception as e:
+        logger.error(f"Unexpected error during retrieval: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
+            detail="An unexpected error occurred."
         )

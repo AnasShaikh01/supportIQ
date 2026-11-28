@@ -1,6 +1,7 @@
 from typing import Dict, Any
 from sqlalchemy.orm import Session
 from app.ingestion.pipeline import run_ingestion_pipeline
+from app.retrieval.retriever import retrieve_chunks
 
 class KnowledgeService:
     @staticmethod
@@ -13,5 +14,9 @@ class KnowledgeService:
             "chunks_ingested": result["chunks_ingested"],
             "is_duplicate": result["is_duplicate"]
         }
+    
+    @staticmethod
+    def retrieve_knowledge(db: Session, request):
+        return retrieve_chunks(db, request)
 
 knowledge_service = KnowledgeService()

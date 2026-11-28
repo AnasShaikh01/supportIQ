@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
-from sqlalchemy import String, Integer, DateTime, ForeignKey, UniqueConstraint
+from sqlalchemy import String, Integer, DateTime, ForeignKey, UniqueConstraint, Computed, Index
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from pgvector.sqlalchemy import Vector
 
 class Base(DeclarativeBase):
@@ -39,6 +39,11 @@ class DocumentChunk(Base):
     content: Mapped[str] = mapped_column(String, nullable=False)
     
     embedding: Mapped[list[float]] = mapped_column(Vector(384), nullable=False)
+    search_vector: Mapped[str] = mapped_column(
+        TSVECTOR,
+        Computed("to_tsvector('simple', coalesce(content, ''))", persisted=True),
+        nullable=False
+    )
     
     metadata_: Mapped[dict] = mapped_column("metadata", JSONB, nullable=False, default=dict)
     chunk_hash: Mapped[str] = mapped_column(String(64), nullable=False)
@@ -51,4 +56,5 @@ class DocumentChunk(Base):
 
     __table_args__ = (
         UniqueConstraint("document_id", "chunk_index", name="uq_document_chunk_index"),
+        Index("ix_document_chunks_search_vector", "search_vector", postgresql_using="gin"),
     )

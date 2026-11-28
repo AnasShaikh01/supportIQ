@@ -1,4 +1,4 @@
-from typing import Set
+from typing import Set, Literal, Optional
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -16,6 +16,18 @@ class Settings(BaseSettings):
     EMBEDDING_MODEL_NAME: str = "BAAI/bge-small-en-v1.5"
     EMBEDDING_DIMENSION: int = 384
     EMBEDDING_BATCH_SIZE: int = 32
+
+    DENSE_CANDIDATE_THRESHOLD: float = 0.60
+    DENSE_CANDIDATE_LIMIT: int = 15
+    KEYWORD_CANDIDATE_LIMIT: int = 15
+    FUSION_CANDIDATE_LIMIT: int = 15
+    RRF_K: int = 60
+
+    RERANKER_MODEL_NAME: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    RERANKER_THRESHOLD: float = -8.0
+    RERANKER_FALLBACK_DENSE_THRESHOLD = None
+    FINAL_TOP_K: int = 5
+    DEFAULT_RETRIEVAL_STRATEGY: Literal["dense_vector", "hybrid", "hybrid_rerank"] = "hybrid_rerank"
     
     model_config = SettingsConfigDict(
         env_file=".env",
