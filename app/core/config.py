@@ -1,18 +1,19 @@
 from typing import Set, Literal, Optional
-from pydantic import model_validator
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "SupportIQ Knowledge Base"
     API_V1_STR: str = "/api/v1"
     DATABASE_URL: str = "postgresql+psycopg://postgres:password@localhost:5432/supportiq"
-    
+
     SUPPORTED_EXTENSIONS: Set[str] = {".pdf", ".md", ".txt"}
     MAX_FILE_SIZE_MB: int = 15
-    
+
     CHUNK_SIZE: int = 400
     CHUNK_OVERLAP: int = 60
-    
+
     EMBEDDING_MODEL_NAME: str = "BAAI/bge-small-en-v1.5"
     EMBEDDING_DIMENSION: int = 384
     EMBEDDING_BATCH_SIZE: int = 32
@@ -25,10 +26,17 @@ class Settings(BaseSettings):
 
     RERANKER_MODEL_NAME: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
     RERANKER_THRESHOLD: float = -8.0
-    RERANKER_FALLBACK_DENSE_THRESHOLD = None
+    RERANKER_FALLBACK_DENSE_THRESHOLD: Optional[float] = None
     FINAL_TOP_K: int = 5
     DEFAULT_RETRIEVAL_STRATEGY: Literal["dense_vector", "hybrid", "hybrid_rerank"] = "hybrid_rerank"
-    
+
+    GROQ_API_KEY: Optional[SecretStr] = None
+    LLM_MODEL_NAME: str = "openai/gpt-oss-120b"
+    LLM_TEMPERATURE: float = 0.1
+    LLM_MAX_TOKENS: int = 1024
+    LLM_TIMEOUT: float = 30.0
+    LLM_MAX_RETRIES: int = 2
+
     model_config = SettingsConfigDict(
         env_file=".env",
         case_sensitive=True,
@@ -39,12 +47,27 @@ class Settings(BaseSettings):
     def MAX_FILE_BYTES(self) -> int:
         return self.MAX_FILE_SIZE_MB * 1024 * 1024
 
-    @model_validator(mode='after')
+    @model_validator(mode="after")
     def validate_chunking(self):
         if self.CHUNK_OVERLAP < 0:
             raise ValueError("CHUNK_OVERLAP must be >= 0")
         if self.CHUNK_SIZE <= self.CHUNK_OVERLAP:
             raise ValueError("CHUNK_SIZE must be strictly greater than CHUNK_OVERLAP")
         return self
+
+    @model_validator(mode="after")
+    def validate_llm_settings(self):
+        if not self.LLM_MODEL_NAME or not self.LLM_MODEL_NAME.strip():
+            raise ValueError("LLM_MODEL_NAME cannot be empty")
+        if not (0.0 <= self.LLM_TEMPERATURE <= 2.0):
+            raise ValueError("LLM_TEMPERATURE must be between 0.0 and 2.0")
+        if self.LLM_MAX_TOKENS <= 0:
+            raise ValueError("LLM_MAX_TOKENS must be strictly greater than 0")
+        if self.LLM_TIMEOUT <= 0:
+            raise ValueError("LLM_TIMEOUT must be strictly greater than 0")
+        if self.LLM_MAX_RETRIES < 0:
+            raise ValueError("LLM_MAX_RETRIES must be >= 0")
+        return self
+
 
 settings = Settings()
