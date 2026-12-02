@@ -1,4 +1,8 @@
-from app.generation.context_builder import build_context
+from app.generation.context_builder import (
+    build_context,
+    calculate_context_token_budget,
+    count_estimated_tokens,
+)
 from app.generation.exceptions import (
     LLMConfigurationError,
     LLMGenerationError,
@@ -11,7 +15,7 @@ from app.generation.exceptions import (
 from app.generation.llm_service import LLMService, llm_service
 from app.generation.pipeline import (
     generate_rag_response,
-    resolve_and_clean_citations,
+    resolve_structured_citations,
     retrieve_generation_context,
 )
 from app.generation.prompts import PROMPT_VERSION, build_rag_messages
@@ -26,12 +30,16 @@ from app.generation.schemas import (
     RAGQueryResponse,
     RetrievalScores,
     SourceMappingEntry,
+    StructuredGenerationOutput,
+    StructuredLLMResponse,
 )
 
 __all__ = [
     "LLMService",
     "llm_service",
     "LLMResponse",
+    "StructuredGenerationOutput",
+    "StructuredLLMResponse",
     "GenerationRequest",
     "GenerationRetrievalResult",
     "RAGGenerationResult",
@@ -43,10 +51,12 @@ __all__ = [
     "RetrievalScores",
     "PROMPT_VERSION",
     "build_context",
+    "calculate_context_token_budget",
+    "count_estimated_tokens",
     "build_rag_messages",
     "retrieve_generation_context",
     "generate_rag_response",
-    "resolve_and_clean_citations",
+    "resolve_structured_citations",
     "LLMServiceError",
     "LLMConfigurationError",
     "LLMTimeoutError",

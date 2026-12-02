@@ -13,7 +13,6 @@ from app.generation import (
     GenerationRequest,
     RAGQueryResponse,
     generate_rag_response,
-    resolve_and_clean_citations,
     LLMConfigurationError,
     LLMGenerationError,
     LLMInvalidRequestError,
@@ -22,9 +21,20 @@ from app.generation import (
     LLMTimeoutError,
 )
 
+def _configure_application_logging() -> None:
+    """
+    Ensure application loggers under the 'app' namespace emit INFO logs cleanly
+    without duplicating handlers when running under Uvicorn.
+    """
+    if not logging.getLogger().handlers:
+        logging.basicConfig(level=logging.INFO,
+            format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",)
+    logging.getLogger("app").setLevel(logging.INFO)
+
+_configure_application_logging()
+
 logger = logging.getLogger(__name__)
 app = FastAPI(title=settings.PROJECT_NAME)
-
 
 class IngestionResponse(BaseModel):
     document_id: str
@@ -33,16 +43,15 @@ class IngestionResponse(BaseModel):
     chunks_ingested: int
     is_duplicate: bool
 
-
 @app.get("/health", status_code=status.HTTP_200_OK)
 def health_check(db: Session = Depends(get_db)):
     try:
         db.execute(text("SELECT 1"))
     except Exception as e:
-        logger.error(f"Health check database failure: {e}")
+        logger.error("Health check database failure: %s", type(e).__name__)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Database connection unavailable"
+            detail="Database connection unavailable",
         )
     return {"status": "healthy", "service": settings.PROJECT_NAME, "database": "connected"}
 
@@ -50,13 +59,13 @@ def health_check(db: Session = Depends(get_db)):
 @app.post(
     f"{settings.API_V1_STR}/ingest",
     response_model=IngestionResponse,
-    status_code=status.HTTP_201_CREATED
+    status_code=status.HTTP_201_CREATED,
 )
 def ingest_file(file: UploadFile = File(...), db: Session = Depends(get_db)):
     if not file.filename:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Filename missing from upload."
+            detail="Filename missing from upload.",
         )
 
     file_bytes = bytearray()
@@ -68,15 +77,15 @@ def ingest_file(file: UploadFile = File(...), db: Session = Depends(get_db)):
             if len(file_bytes) > max_bytes:
                 raise HTTPException(
                     status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                    detail=f"File exceeds maximum size of {settings.MAX_FILE_SIZE_MB}MB."
+                    detail=f"File exceeds maximum size of {settings.MAX_FILE_SIZE_MB}MB.",
                 )
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"File reading error: {e}")
+        logger.error("File reading error: %s", type(e).__name__)
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Could not read uploaded file."
+            detail="Could not read uploaded file.",
         )
     finally:
         file.file.close()
@@ -88,17 +97,17 @@ def ingest_file(file: UploadFile = File(...), db: Session = Depends(get_db)):
     except DocumentExtractionError as de:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(de))
     except Exception as e:
-        logger.error(f"Ingestion API failure for {file.filename}: {str(e)}")
+        logger.error("Ingestion API failure for %s: %s", file.filename, type(e).__name__)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Internal ingestion failure. Please try again later."
+            detail="Internal ingestion failure. Please try again later.",
         )
 
 
 @app.post(
     f"{settings.API_V1_STR}/retrieve",
     response_model=RetrievalResponse,
-    status_code=status.HTTP_200_OK
+    status_code=status.HTTP_200_OK,
 )
 def retrieve_context(request: RetrievalQuery, db: Session = Depends(get_db)):
     try:
@@ -107,30 +116,29 @@ def retrieve_context(request: RetrievalQuery, db: Session = Depends(get_db)):
         error_msg = str(ve).lower()
         if "query cannot be empty" in error_msg:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(ve))
-        else:
-            logger.error(f"Internal retrieval ValueError: {str(ve)}")
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail="Internal server error during retrieval processing."
-            )
-    except RuntimeError as re:
-        logger.error(f"Retrieval system error: {str(re)}")
+        logger.error("Internal retrieval ValueError: %s", type(ve).__name__)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Internal server error during retrieval."
+            detail="Internal server error during retrieval processing.",
+        )
+    except RuntimeError as re:
+        logger.error("Retrieval system error: %s", type(re).__name__)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Internal server error during retrieval.",
         )
     except Exception as e:
-        logger.error(f"Unexpected error during retrieval: {str(e)}")
+        logger.error("Unexpected error during retrieval: %s", type(e).__name__)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="An unexpected error occurred."
+            detail="An unexpected error occurred.",
         )
 
 
 @app.post(
     f"{settings.API_V1_STR}/rag/query",
     response_model=RAGQueryResponse,
-    status_code=status.HTTP_200_OK
+    status_code=status.HTTP_200_OK,
 )
 def rag_query(request: GenerationRequest, db: Session = Depends(get_db)):
     request_id = str(uuid4())
@@ -143,75 +151,85 @@ def rag_query(request: GenerationRequest, db: Session = Depends(get_db)):
             timings_out=timings,
         )
     except LLMRateLimitError:
-        logger.warning("RAG request rate limited (request_id=%s, timings=%s)", request_id, timings)
+        logger.warning(
+            "RAG API error (request_id=%s, status=429, error=LLMRateLimitError, timings=%s)",
+            request_id,
+            timings,
+        )
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Service is temporarily rate limited. Please retry shortly."
+            detail="Service is temporarily rate limited. Please retry shortly.",
         )
     except LLMProviderUnavailableError:
-        logger.error("RAG LLM provider unavailable (request_id=%s, timings=%s)", request_id, timings)
+        logger.error(
+            "RAG API error (request_id=%s, status=503, error=LLMProviderUnavailableError, timings=%s)",
+            request_id,
+            timings,
+        )
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Generation service is temporarily unavailable."
+            detail="Generation service is temporarily unavailable.",
         )
     except LLMTimeoutError:
-        logger.error("RAG LLM request timed out (request_id=%s, timings=%s)", request_id, timings)
+        logger.error(
+            "RAG API error (request_id=%s, status=504, error=LLMTimeoutError, timings=%s)",
+            request_id,
+            timings,
+        )
         raise HTTPException(
             status_code=status.HTTP_504_GATEWAY_TIMEOUT,
-            detail="Response generation timed out. Please try again."
+            detail="Response generation timed out. Please try again.",
         )
-    except (LLMGenerationError, LLMInvalidRequestError):
-        logger.error("RAG invalid provider response (request_id=%s, timings=%s)", request_id, timings)
+    except (LLMGenerationError, LLMInvalidRequestError) as exc:
+        logger.error(
+            "RAG API error (request_id=%s, status=502, error=%s, timings=%s)",
+            request_id,
+            type(exc).__name__,
+            timings,
+        )
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="Unable to generate a valid response from the language model."
+            detail="Unable to generate a valid response from the language model.",
         )
     except LLMConfigurationError:
-        logger.error("RAG LLM configuration failure (request_id=%s)", request_id)
+        logger.error(
+            "RAG API error (request_id=%s, status=500, error=LLMConfigurationError)",
+            request_id,
+        )
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Internal generation service configuration error."
+            detail="Internal generation service configuration error.",
         )
-    except Exception:
+    except Exception as exc:
         logger.error(
-            "Unexpected RAG pipeline failure (request_id=%s, timings=%s)",
+            "RAG API error (request_id=%s, status=500, error=%s, timings=%s)",
             request_id,
+            type(exc).__name__,
             timings,
             exc_info=True,
         )
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="An unexpected error occurred while processing your request."
+            detail="An unexpected error occurred while processing your request.",
         )
 
-    cleaned_answer, cited_sources = resolve_and_clean_citations(result.answer, result.citation_map)
     model_name = result.llm_response.model_name if result.llm_response is not None else None
-    token_usage = (
-        {
-            "input_tokens": result.llm_response.input_tokens,
-            "output_tokens": result.llm_response.output_tokens,
-            "total_tokens": result.llm_response.total_tokens,
-        }
-        if result.llm_response is not None
-        else None
-    )
 
     logger.info(
-        "RAG query completed (request_id=%s, has_context=%s, llm_called=%s, citations=%d, tokens=%s, timings=%s)",
+        "RAG API completed (request_id=%s, status=200, has_context=%s, llm_called=%s, citations=%d, rag_total_ms=%.2f)",
         request_id,
         result.has_context,
         result.llm_called,
-        len(cited_sources),
-        token_usage,
-        timings,
+        len(result.cited_sources),
+        result.execution_time_ms,
     )
 
     return RAGQueryResponse(
         request_id=request_id,
         query=result.query,
-        answer=cleaned_answer,
+        answer=result.answer,
         has_context=result.has_context,
-        citations=cited_sources,
+        citations=result.cited_sources,
         model_name=model_name,
         prompt_version=result.prompt_version,
         execution_time_ms=result.execution_time_ms,

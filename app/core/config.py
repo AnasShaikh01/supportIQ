@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     LLM_MAX_TOKENS: int = 1024
     LLM_TIMEOUT: float = 30.0
     LLM_MAX_RETRIES: int = 2
+    LLM_CONTEXT_WINDOW: int = 131_072
+    MAX_CONTEXT_TOKENS: int = 3_000
+    TOKEN_SAFETY_MARGIN: int = 256
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -67,6 +70,18 @@ class Settings(BaseSettings):
             raise ValueError("LLM_TIMEOUT must be strictly greater than 0")
         if self.LLM_MAX_RETRIES < 0:
             raise ValueError("LLM_MAX_RETRIES must be >= 0")
+        if self.LLM_CONTEXT_WINDOW <= 0:
+            raise ValueError("LLM_CONTEXT_WINDOW must be strictly greater than 0")
+        if self.MAX_CONTEXT_TOKENS <= 0:
+            raise ValueError("MAX_CONTEXT_TOKENS must be strictly greater than 0")
+        if self.TOKEN_SAFETY_MARGIN < 0:
+            raise ValueError("TOKEN_SAFETY_MARGIN must be >= 0")
+        if self.MAX_CONTEXT_TOKENS > self.LLM_CONTEXT_WINDOW:
+            raise ValueError("MAX_CONTEXT_TOKENS cannot exceed LLM_CONTEXT_WINDOW")
+        if (self.LLM_MAX_TOKENS + self.TOKEN_SAFETY_MARGIN) >= self.LLM_CONTEXT_WINDOW:
+            raise ValueError(
+                "LLM_MAX_TOKENS + TOKEN_SAFETY_MARGIN must be strictly less than LLM_CONTEXT_WINDOW"
+            )
         return self
 
 

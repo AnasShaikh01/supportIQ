@@ -5,6 +5,7 @@ from typing import Dict, List, Optional, Tuple
 from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.generation.context_builder import build_context
+from app.generation.exceptions import LLMGenerationError
 from app.generation.llm_service import llm_service
 from app.generation.prompts import PROMPT_VERSION, build_rag_messages
 from app.generation.schemas import (
@@ -13,6 +14,7 @@ from app.generation.schemas import (
     GenerationRetrievalResult,
     RAGGenerationResult,
     SourceMappingEntry,
+    StructuredGenerationOutput,
 )
 from app.retrieval.retriever import retrieve_chunks
 from app.retrieval.schemas import RetrievalQuery
@@ -24,57 +26,117 @@ INSUFFICIENT_CONTEXT_RESPONSE = (
     "to answer your question."
 )
 
-_CITATION_BRACKET_PATTERN = re.compile(r"\s*\[(S\d+(?:\s*,\s*S\d+)*)\]")
+_ZERO_WIDTH_CHARS_PATTERN = re.compile(r"[\u200b\u200c\u200d\u2060\ufeff]")
+_UNICODE_OPEN_BRACKET_PATTERN = re.compile(r"[【［]")
+_UNICODE_CLOSE_BRACKET_PATTERN = re.compile(r"[】］]")
+
+# Matches single or grouped bracketed source markers such as [S1], [s1], or [S1, S2]
+_INLINE_CITATION_GROUP_PATTERN = re.compile(
+    r"\[([sS]\d+(?:\s*[,;]\s*[sS]\d+)*)\]"
+)
+_CANONICAL_CITATION_PATTERN = re.compile(r"\[(S\d+)\]")
 
 
-def resolve_and_clean_citations(
-    answer: str,
+def _normalize_inline_citations(answer: str) -> str:
+    """
+    Strip zero-width characters, normalize Unicode brackets (e.g., 【S1】 -> [S1]),
+    and expand recognized inline citation variants (e.g., [s1] -> [S1],
+    [S1, S2] -> [S1] [S2]) into canonical bracketed identifiers.
+    """
+    cleaned = _ZERO_WIDTH_CHARS_PATTERN.sub("", answer)
+    cleaned = _UNICODE_OPEN_BRACKET_PATTERN.sub("[", cleaned)
+    cleaned = _UNICODE_CLOSE_BRACKET_PATTERN.sub("]", cleaned)
+
+    def _expand_group(match: re.Match[str]) -> str:
+        parts = [part.strip().upper() for part in re.split(r"[,;]", match.group(1)) if part.strip()]
+        return " ".join(f"[{cid}]" for cid in parts)
+
+    return _INLINE_CITATION_GROUP_PATTERN.sub(_expand_group, cleaned)
+
+
+def resolve_structured_citations(
+    structured_output: StructuredGenerationOutput,
     citation_map: Dict[str, SourceMappingEntry],
-) -> Tuple[str, List[CitedSource]]:
+) -> Tuple[str, List[str], List[CitedSource]]:
     """
-    Extract citation identifiers referenced in the generated answer (e.g., [S1], [S1, S2]),
-    resolve valid ones against the citation map in order of appearance, and strip any
-    unknown citation markers (e.g., [S99]) from the customer-facing answer text.
+    Validate and resolve structured citation IDs against the context citation map,
+    normalize inline citation formatting, and verify consistency between structured
+    citation_ids and inline markers in the answer.
     """
-    if not answer:
-        return "", []
+    normalized_answer = _normalize_inline_citations(structured_output.answer)
 
+    # Reject blank structured citation IDs and deduplicate while preserving order
+    deduped_ids: List[str] = []
     seen_ids: set[str] = set()
+    for raw_id in structured_output.citation_ids:
+        cleaned_raw = _ZERO_WIDTH_CHARS_PATTERN.sub("", raw_id) if isinstance(raw_id, str) else ""
+        cid = cleaned_raw.strip().upper()
+        if not cid:
+            logger.error("LLM returned a blank or whitespace-only structured citation identifier.")
+            raise LLMGenerationError(
+                "Generated response contained a blank citation identifier."
+            )
+        if cid in seen_ids:
+            continue
+        seen_ids.add(cid)
+        deduped_ids.append(cid)
+
+    # Validate every structured citation ID exists in the supplied context
+    invalid_structured_ids = [cid for cid in deduped_ids if cid not in citation_map]
+    if invalid_structured_ids:
+        logger.error(
+            "LLM returned unknown structured citation IDs: %s (available=%s)",
+            invalid_structured_ids,
+            list(citation_map.keys()),
+        )
+        raise LLMGenerationError(
+            f"Generated response referenced invalid citation identifier(s): {', '.join(invalid_structured_ids)}"
+        )
+
+    # Extract inline canonical markers and verify consistency with structured citation_ids
+    inline_ids_ordered: List[str] = []
+    seen_inline: set[str] = set()
+    for cid in _CANONICAL_CITATION_PATTERN.findall(normalized_answer):
+        if cid not in seen_inline:
+            seen_inline.add(cid)
+            inline_ids_ordered.append(cid)
+
+    invalid_inline_ids = [cid for cid in inline_ids_ordered if cid not in citation_map]
+    if invalid_inline_ids:
+        logger.error(
+            "LLM included unknown inline citation IDs in answer: %s (available=%s)",
+            invalid_inline_ids,
+            list(citation_map.keys()),
+        )
+        raise LLMGenerationError(
+            f"Generated answer included invalid inline citation(s): {', '.join(invalid_inline_ids)}"
+        )
+
+    if seen_ids != seen_inline:
+        logger.error(
+            "Mismatch between structured citation_ids (%s) and inline answer citations (%s)",
+            deduped_ids,
+            inline_ids_ordered,
+        )
+        raise LLMGenerationError(
+            "Generated response has inconsistent inline and structured citations."
+        )
+
     cited_sources: List[CitedSource] = []
+    for cid in deduped_ids:
+        entry = citation_map[cid]
+        cited_sources.append(
+            CitedSource(
+                citation_id=entry.citation_id,
+                filename=entry.filename,
+                document_id=entry.document_id,
+                chunk_id=entry.chunk_id,
+                page_number=entry.page_number,
+                heading_path=entry.heading_path,
+            )
+        )
 
-    def _replace_bracket(match: re.Match[str]) -> str:
-        full_match = match.group(0)
-        leading_ws = full_match[: len(full_match) - len(full_match.lstrip())]
-        raw_ids = [raw_id.strip() for raw_id in match.group(1).split(",")]
-
-        valid_ids: List[str] = []
-        for cid in raw_ids:
-            if cid not in citation_map:
-                logger.warning("Stripped unknown citation identifier '%s' from generated answer.", cid)
-                continue
-
-            valid_ids.append(cid)
-            if cid not in seen_ids:
-                seen_ids.add(cid)
-                entry = citation_map[cid]
-                cited_sources.append(
-                    CitedSource(
-                        citation_id=entry.citation_id,
-                        filename=entry.filename,
-                        document_id=entry.document_id,
-                        chunk_id=entry.chunk_id,
-                        page_number=entry.page_number,
-                        heading_path=entry.heading_path,
-                    )
-                )
-
-        if not valid_ids:
-            return ""
-
-        return f"{leading_ws}[{', '.join(valid_ids)}]"
-
-    cleaned_answer = _CITATION_BRACKET_PATTERN.sub(_replace_bracket, answer).strip()
-    return cleaned_answer, cited_sources
+    return normalized_answer, deduped_ids, cited_sources
 
 
 def retrieve_generation_context(
@@ -83,9 +145,9 @@ def retrieve_generation_context(
     timings_out: Optional[Dict[str, float]] = None,
 ) -> GenerationRetrievalResult:
     """
-    Execute the Phase 2 retrieval pipeline followed by structured context
-    construction, returning preserved retrieval data, citation-mapped context,
-    and a reliable has_context flag to gate downstream LLM invocation.
+    Execute the Phase 2 retrieval pipeline followed by model-aware token budgeting
+    and structured context construction, returning preserved retrieval data,
+    citation-mapped context, and a reliable has_context flag.
     """
     retrieval_query = RetrievalQuery(
         query=request.query,
@@ -102,19 +164,35 @@ def retrieve_generation_context(
 
     context_result = build_context(
         retrieval_response=retrieval_response,
+        query=request.query,
         timings_out=timings_out,
     )
 
+    print("\n--- Step 2: Token Budget ---")
+    print(f"Retrieved chunks: {context_result.original_chunk_count}")
+    print(f"Included chunks: {context_result.included_chunk_count}")
+    print(f"Budget excluded: {context_result.excluded_due_to_budget_count}")
+    print(f"Token budget: {context_result.context_token_budget}")
+    print(f"Estimated tokens: {context_result.estimated_context_tokens}")
+    print(
+        f"Budget respected: "
+        f"{context_result.estimated_context_tokens <= context_result.context_token_budget}"
+    )
+    print("----------------------------\n")
+    
     result = GenerationRetrievalResult(
         retrieval_response=retrieval_response,
         context_result=context_result,
     )
 
     logger.info(
-        "Generation retrieval and context stage completed (strategy=%s, retrieved=%d, included=%d, has_context=%s, retrieval_ms=%.2f, context_ms=%.2f)",
+        "Generation retrieval and context stage completed (strategy=%s, retrieved=%d, included=%d, budget_excluded=%d, tokens=%d/%d, has_context=%s, retrieval_ms=%.2f, context_ms=%.2f)",
         retrieval_response.strategy,
         context_result.original_chunk_count,
         context_result.included_chunk_count,
+        context_result.excluded_due_to_budget_count,
+        context_result.estimated_context_tokens,
+        context_result.context_token_budget,
         result.has_context,
         retrieval_response.execution_time_ms,
         context_result.execution_time_ms,
@@ -129,9 +207,9 @@ def generate_rag_response(
     timings_out: Optional[Dict[str, float]] = None,
 ) -> RAGGenerationResult:
     """
-    Orchestrate end-to-end baseline RAG generation:
-    retrieval -> context construction -> grounded prompt -> LLM generation.
-    Skips LLM invocation when no usable context is retrieved.
+    Orchestrate end-to-end structured RAG generation:
+    retrieval -> budget-aware context construction -> grounded prompt -> structured LLM generation -> citation resolution.
+    Skips LLM invocation when no usable context fits within budget.
     """
     rag_start = time.perf_counter()
     timings: Dict[str, float] = timings_out if timings_out is not None else {}
@@ -154,14 +232,19 @@ def generate_rag_response(
             timings["rag_total_ms"] = rag_total_ms
 
             logger.info(
-                "RAG pipeline bypassed LLM due to insufficient context (prompt_version=%s, rag_total_ms=%.2f)",
+                "RAG pipeline bypassed LLM due to insufficient context (prompt_version=%s, retrieved=%d, budget_excluded=%d, budget=%d, rag_total_ms=%.2f)",
                 PROMPT_VERSION,
+                stage_result.context_result.original_chunk_count,
+                stage_result.context_result.excluded_due_to_budget_count,
+                stage_result.context_result.context_token_budget,
                 rag_total_ms,
             )
 
             return RAGGenerationResult(
                 query=request.query,
                 answer=INSUFFICIENT_CONTEXT_RESPONSE,
+                citation_ids=[],
+                cited_sources=[],
                 prompt_version=PROMPT_VERSION,
                 has_context=False,
                 llm_called=False,
@@ -178,34 +261,47 @@ def generate_rag_response(
             timings_out=timings,
         )
 
-        llm_response = llm_service.generate(
+        structured_llm_response = llm_service.generate_structured(
             messages=messages,
             timings_out=timings,
+        )
+
+        cleaned_answer, citation_ids, cited_sources = resolve_structured_citations(
+            structured_output=structured_llm_response.parsed_output,
+            citation_map=stage_result.context_result.citation_map,
         )
 
         rag_total_ms = round((time.perf_counter() - rag_start) * 1000, 2)
         timings["rag_total_ms"] = rag_total_ms
 
         logger.info(
-            "RAG pipeline completed (prompt_version=%s, model=%s, chunks=%d, retrieval_ms=%.2f, llm_ms=%.2f, rag_total_ms=%.2f)",
+            "RAG pipeline completed (prompt_version=%s, model=%s, chunks=%d, budget_excluded=%d, est_context_tokens=%d/%d, provider_input_tokens=%s, provider_output_tokens=%s, citations=%d, retrieval_ms=%.2f, llm_ms=%.2f, rag_total_ms=%.2f)",
             PROMPT_VERSION,
-            llm_response.model_name,
+            structured_llm_response.model_name,
             stage_result.context_result.included_chunk_count,
+            stage_result.context_result.excluded_due_to_budget_count,
+            stage_result.context_result.estimated_context_tokens,
+            stage_result.context_result.context_token_budget,
+            structured_llm_response.input_tokens,
+            structured_llm_response.output_tokens,
+            len(cited_sources),
             stage_result.retrieval_response.execution_time_ms,
-            llm_response.execution_time_ms,
+            structured_llm_response.execution_time_ms,
             rag_total_ms,
         )
 
         return RAGGenerationResult(
             query=request.query,
-            answer=llm_response.content.strip(),
+            answer=cleaned_answer,
+            citation_ids=citation_ids,
+            cited_sources=cited_sources,
             prompt_version=PROMPT_VERSION,
             has_context=True,
             llm_called=True,
             citation_map=stage_result.context_result.citation_map,
             retrieval_response=stage_result.retrieval_response,
             context_result=stage_result.context_result,
-            llm_response=llm_response,
+            llm_response=structured_llm_response,
             execution_time_ms=rag_total_ms,
         )
     finally:

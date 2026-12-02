@@ -3,8 +3,50 @@ from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validat
 from app.retrieval.schemas import RetrievalResponse
 
 
+class StructuredGenerationOutput(BaseModel):
+    """Schema enforced on the LLM's structured JSON response."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    answer: str = Field(
+        ...,
+        description="Customer-facing grounded answer using canonical inline citations such as [S1]",
+    )
+    citation_ids: List[str] = Field(
+        ...,
+        description="Required list of source citation IDs (e.g., ['S1', 'S2']) used in the answer; pass [] if none used",
+    )
+
+    @field_validator("answer")
+    @classmethod
+    def validate_answer_non_empty(cls, value: str) -> str:
+        if not value or not value.strip():
+            raise ValueError("Structured generation answer cannot be empty.")
+        return value.strip()
+
+
 class LLMResponse(BaseModel):
     content: str = Field(..., description="Generated text returned by the LLM")
+    model_name: str = Field(..., description="Model identifier used for generation")
+    provider: str = Field(default="groq", description="LLM provider name")
+    input_tokens: Optional[int] = Field(default=None, description="Prompt tokens sent to the model")
+    output_tokens: Optional[int] = Field(default=None, description="Completion tokens generated")
+    total_tokens: Optional[int] = Field(default=None, description="Total tokens consumed")
+    execution_time_ms: float = Field(..., description="End-to-end inference latency including retries")
+    finish_reason: Optional[str] = Field(default=None, description="Stop/finish reason reported by provider")
+
+
+class StructuredLLMResponse(BaseModel):
+    """Internal inference result pairing parsed structured output with raw LLM metadata."""
+
+    parsed_output: StructuredGenerationOutput = Field(
+        ...,
+        description="Validated structured response object parsed from LLM output",
+    )
+    raw_content: str = Field(
+        default="",
+        description="Raw serialized content returned by the provider for debugging/evaluation",
+    )
     model_name: str = Field(..., description="Model identifier used for generation")
     provider: str = Field(default="groq", description="LLM provider name")
     input_tokens: Optional[int] = Field(default=None, description="Prompt tokens sent to the model")
@@ -75,6 +117,21 @@ class ContextBuildResult(BaseModel):
     original_chunk_count: int = Field(..., ge=0, description="Total chunks received from retrieval")
     included_chunk_count: int = Field(..., ge=0, description="Unique non-empty chunks retained in context")
     removed_duplicate_count: int = Field(..., ge=0, description="Exact duplicate chunks deduplicated")
+    excluded_due_to_budget_count: int = Field(
+        default=0,
+        ge=0,
+        description="Unique non-empty chunks skipped because they exceeded the remaining token budget",
+    )
+    context_token_budget: int = Field(
+        default=0,
+        ge=0,
+        description="Maximum permitted estimated tokens for retrieved evidence in this request",
+    )
+    estimated_context_tokens: int = Field(
+        default=0,
+        ge=0,
+        description="Estimated o200k_base tokens in the final escaped formatted context",
+    )
     execution_time_ms: float = Field(..., ge=0.0, description="Context construction latency in milliseconds")
 
     @computed_field
@@ -99,9 +156,31 @@ class GenerationRetrievalResult(BaseModel):
         return self.context_result.has_context
 
 
+# ---------------------------------------------------------------------------
+# Public API Response Schemas
+# ---------------------------------------------------------------------------
+
+
+class CitedSource(BaseModel):
+    citation_id: str = Field(..., description="Citation identifier referenced in the answer (e.g., S1)")
+    filename: Optional[str] = Field(default=None, description="Human-readable source document name")
+    document_id: int = Field(..., description="Parent document identifier")
+    chunk_id: str = Field(..., description="Source chunk identifier")
+    page_number: Optional[int] = Field(default=None, description="Source page number if available")
+    heading_path: List[str] = Field(default_factory=list, description="Section heading path if available")
+
+
 class RAGGenerationResult(BaseModel):
     query: str = Field(..., description="Original customer question")
     answer: str = Field(..., description="Customer-facing grounded response or safe fallback")
+    citation_ids: List[str] = Field(
+        default_factory=list,
+        description="Deduplicated structured citation IDs returned by the LLM",
+    )
+    cited_sources: List[CitedSource] = Field(
+        default_factory=list,
+        description="Resolved source references matching the structured citation IDs",
+    )
     prompt_version: str = Field(..., description="Prompt template version used for generation")
     has_context: bool = Field(..., description="Whether usable context chunks were available")
     llm_called: bool = Field(..., description="Whether the generation LLM was invoked")
@@ -117,25 +196,11 @@ class RAGGenerationResult(BaseModel):
         ...,
         description="Preserved structured context build output",
     )
-    llm_response: Optional[LLMResponse] = Field(
+    llm_response: Optional[StructuredLLMResponse] = Field(
         default=None,
-        description="Internal LLM inference metadata when LLM was invoked",
+        description="Internal structured LLM inference metadata when LLM was invoked",
     )
     execution_time_ms: float = Field(..., ge=0.0, description="Total end-to-end RAG latency in milliseconds")
-
-
-# ---------------------------------------------------------------------------
-# Public API Response Schemas
-# ---------------------------------------------------------------------------
-
-
-class CitedSource(BaseModel):
-    citation_id: str = Field(..., description="Citation identifier referenced in the answer (e.g., S1)")
-    filename: Optional[str] = Field(default=None, description="Human-readable source document name")
-    document_id: int = Field(..., description="Parent document identifier")
-    chunk_id: str = Field(..., description="Source chunk identifier")
-    page_number: Optional[int] = Field(default=None, description="Source page number if available")
-    heading_path: List[str] = Field(default_factory=list, description="Section heading path if available")
 
 
 class RAGQueryResponse(BaseModel):

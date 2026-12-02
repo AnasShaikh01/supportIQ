@@ -4,11 +4,17 @@ from pydantic import ValidationError
 
 from app.core.config import settings
 from app.generation.context_builder import build_context
-from app.generation.pipeline import retrieve_generation_context
+from app.generation.exceptions import LLMGenerationError
+from app.generation.pipeline import (
+    generate_rag_response,
+    resolve_structured_citations,
+    retrieve_generation_context,
+)
 from app.generation.schemas import (
     ContextBuildResult,
     GenerationRequest,
     GenerationRetrievalResult,
+    StructuredGenerationOutput,
 )
 from app.retrieval.retriever import retrieve_chunks
 from app.retrieval.schemas import ChunkResult, RetrievalQuery, RetrievalResponse
@@ -400,3 +406,468 @@ def test_retrieve_generation_context_matches_direct_retrieval():
         assert "context_construction_ms" in gen_timings
     finally:
         db.close()
+
+# ---------------------------------------------------------------------------
+# 5. Structured Output & Citation Resolution Checks (Increment 2 — Step 1)
+# ---------------------------------------------------------------------------
+
+
+def _build_sample_citation_map():
+    retrieval_response = RetrievalResponse(
+        query="Return and refund timeline",
+        strategy="hybrid_rerank",
+        results=_make_sample_chunks(),
+        execution_time_ms=100.0,
+    )
+    return build_context(retrieval_response).citation_map
+
+
+def test_structured_generation_output_rejects_empty_answer_or_missing_citation_ids():
+    with pytest.raises(ValidationError):
+        StructuredGenerationOutput(answer="   ", citation_ids=["S1"])
+
+    with pytest.raises(ValidationError):
+        StructuredGenerationOutput(answer="Valid answer text.")  # missing required citation_ids
+
+
+def test_resolve_structured_citations_normalizes_unicode_brackets_and_zero_width_chars():
+    citation_map = _build_sample_citation_map()
+    output = StructuredGenerationOutput(
+        answer="Returns take 14 days 【S1】 and refunds take 5-7 days [\u200bS2\u200b].",
+        citation_ids=["S1", "S2"],
+    )
+
+    cleaned_answer, citation_ids, cited_sources = resolve_structured_citations(output, citation_map)
+
+    assert cleaned_answer == "Returns take 14 days [S1] and refunds take 5-7 days [S2]."
+    assert citation_ids == ["S1", "S2"]
+    assert [src.citation_id for src in cited_sources] == ["S1", "S2"]
+
+
+def test_resolve_structured_citations_deduplicates_citation_ids_preserving_order():
+    citation_map = _build_sample_citation_map()
+    output = StructuredGenerationOutput(
+        answer="First policy [S2] and second policy [S1] also repeated [S2].",
+        citation_ids=["S2", "S1", "S2"],
+    )
+
+    cleaned_answer, citation_ids, cited_sources = resolve_structured_citations(output, citation_map)
+
+    assert citation_ids == ["S2", "S1"]
+    assert [src.citation_id for src in cited_sources] == ["S2", "S1"]
+    assert "[S2]" in cleaned_answer and "[S1]" in cleaned_answer
+
+
+@pytest.mark.parametrize("bad_ids", [["S1", "S99"], ["S1", "   "], ["\u200b"]])
+def test_resolve_structured_citations_rejects_unknown_or_blank_ids(bad_ids):
+    citation_map = _build_sample_citation_map()
+    output = StructuredGenerationOutput(
+        answer="Returns take 14 days [S1].",
+        citation_ids=bad_ids,
+    )
+
+    with pytest.raises(LLMGenerationError):
+        resolve_structured_citations(output, citation_map)
+
+
+def test_resolve_structured_citations_rejects_inline_and_structured_mismatch():
+    citation_map = _build_sample_citation_map()
+
+    # Case A: Inline citation [S2] missing from structured citation_ids
+    output_missing_in_list = StructuredGenerationOutput(
+        answer="Returns take 14 days [S1] and refunds take 5-7 days [S2].",
+        citation_ids=["S1"],
+    )
+    with pytest.raises(LLMGenerationError, match="inconsistent inline and structured citations"):
+        resolve_structured_citations(output_missing_in_list, citation_map)
+
+    # Case B: Structured citation_ids includes S2, but answer never cites [S2]
+    output_unused_in_answer = StructuredGenerationOutput(
+        answer="Returns take 14 days [S1].",
+        citation_ids=["S1", "S2"],
+    )
+    with pytest.raises(LLMGenerationError, match="inconsistent inline and structured citations"):
+        resolve_structured_citations(output_unused_in_answer, citation_map)
+        
+# ---------------------------------------------------------------------------
+# 6. Model-Aware Token Budgeting & Context Selection Checks (Increment 2 — Step 2)
+# ---------------------------------------------------------------------------
+
+
+def test_build_context_all_chunks_fit_within_budget():
+    retrieval_response = RetrievalResponse(
+        query="What is the return policy?",
+        strategy="hybrid_rerank",
+        results=_make_sample_chunks(),
+        execution_time_ms=95.0,
+    )
+
+    ctx = build_context(retrieval_response)
+
+    assert ctx.original_chunk_count == 2
+    assert ctx.included_chunk_count == 2
+    assert ctx.excluded_due_to_budget_count == 0
+    assert ctx.context_token_budget == settings.MAX_CONTEXT_TOKENS
+    assert 0 < ctx.estimated_context_tokens <= ctx.context_token_budget
+    assert list(ctx.citation_map.keys()) == ["S1", "S2"]
+
+
+def test_build_context_skips_oversized_chunk_and_includes_smaller_subsequent_chunk(monkeypatch):
+    from app.generation.context_builder import _format_evidence_block, count_estimated_tokens
+    from app.generation.prompts import escape_xml_delimiters
+
+    small_chunk_1 = ChunkResult(
+        chunk_id="c1",
+        document_id=1,
+        content="Short return rule.",
+        metadata={"filename": "a.txt", "page_number": 1},
+        rerank_score=5.0,
+    )
+    oversized_chunk_2 = ChunkResult(
+        chunk_id="c2",
+        document_id=2,
+        content="Very long policy details " * 80,
+        metadata={"filename": "b.txt", "page_number": 1},
+        rerank_score=4.0,
+    )
+    small_chunk_3 = ChunkResult(
+        chunk_id="c3",
+        document_id=3,
+        content="Short refund rule.",
+        metadata={"filename": "c.txt", "page_number": 1},
+        rerank_score=3.0,
+    )
+
+    block_1 = escape_xml_delimiters(
+        _format_evidence_block("S1", "a.txt", 1, [], "Short return rule.")
+    )
+    block_3 = escape_xml_delimiters(
+        _format_evidence_block("S2", "c.txt", 1, [], "Short refund rule.")
+    )
+    tight_budget = count_estimated_tokens(f"{block_1}\n\n---\n\n{block_3}") + 5
+    monkeypatch.setattr(settings, "MAX_CONTEXT_TOKENS", tight_budget)
+
+    retrieval_response = RetrievalResponse(
+        query="Policy?",
+        strategy="hybrid_rerank",
+        results=[small_chunk_1, oversized_chunk_2, small_chunk_3],
+        execution_time_ms=80.0,
+    )
+
+    ctx = build_context(retrieval_response)
+
+    assert ctx.original_chunk_count == 3
+    assert ctx.included_chunk_count == 2
+    assert ctx.excluded_due_to_budget_count == 1
+    assert list(ctx.citation_map.keys()) == ["S1", "S2"]
+    assert ctx.citation_map["S1"].chunk_id == "c1"
+    assert ctx.citation_map["S2"].chunk_id == "c3"
+    assert ctx.estimated_context_tokens <= tight_budget
+
+
+def test_build_context_exact_budget_boundary_includes_chunk(monkeypatch):
+    from app.generation.context_builder import _format_evidence_block, count_estimated_tokens
+    from app.generation.prompts import escape_xml_delimiters
+
+    chunk = ChunkResult(
+        chunk_id="exact-1",
+        document_id=1,
+        content="Exact boundary policy.",
+        metadata={"filename": "policy.txt", "page_number": 1},
+    )
+    exact_escaped = escape_xml_delimiters(
+        _format_evidence_block("S1", "policy.txt", 1, [], "Exact boundary policy.")
+    )
+    exact_tokens = count_estimated_tokens(exact_escaped)
+    monkeypatch.setattr(settings, "MAX_CONTEXT_TOKENS", exact_tokens)
+
+    retrieval_response = RetrievalResponse(
+        query="Policy?",
+        strategy="hybrid_rerank",
+        results=[chunk],
+        execution_time_ms=50.0,
+    )
+
+    ctx = build_context(retrieval_response)
+
+    assert ctx.included_chunk_count == 1
+    assert ctx.excluded_due_to_budget_count == 0
+    assert ctx.estimated_context_tokens == exact_tokens
+
+
+def test_generate_rag_response_bypasses_llm_when_no_chunk_fits_budget(monkeypatch):
+    monkeypatch.setattr(settings, "MAX_CONTEXT_TOKENS", 1)
+
+    mock_db = MagicMock()
+    request = GenerationRequest(query="What is the return policy?")
+    mock_response = RetrievalResponse(
+        query=request.query,
+        strategy="hybrid_rerank",
+        results=_make_sample_chunks(),
+        execution_time_ms=100.0,
+    )
+
+    with (
+        patch("app.generation.pipeline.retrieve_chunks", return_value=mock_response),
+        patch("app.generation.pipeline.llm_service.generate_structured") as mock_llm,
+    ):
+        result = generate_rag_response(db=mock_db, request=request)
+
+    assert result.has_context is False
+    assert result.llm_called is False
+    assert result.context_result.included_chunk_count == 0
+    assert result.context_result.excluded_due_to_budget_count == 2
+    mock_llm.assert_not_called()
+
+
+def test_long_customer_query_reduces_available_token_budget(monkeypatch):
+    from app.generation.context_builder import calculate_context_token_budget
+
+    # Use a small context window so available_budget is the binding constraint
+    monkeypatch.setattr(settings, "LLM_CONTEXT_WINDOW", 4_000)
+    monkeypatch.setattr(settings, "MAX_CONTEXT_TOKENS", 3_500)
+    monkeypatch.setattr(settings, "LLM_MAX_TOKENS", 1_000)
+    monkeypatch.setattr(settings, "TOKEN_SAFETY_MARGIN", 256)
+
+    short_budget = calculate_context_token_budget("Return window?")
+    long_budget = calculate_context_token_budget("What is the return window? " * 80)
+
+    assert long_budget < short_budget
+
+
+def test_build_context_accounts_for_xml_escaping_overhead(monkeypatch):
+    from app.generation.context_builder import _format_evidence_block, count_estimated_tokens
+    from app.generation.prompts import escape_xml_delimiters
+
+    raw_text = "If a < b && c > d & e < f"
+    unescaped = _format_evidence_block("S1", "math.txt", 1, [], raw_text)
+    escaped = escape_xml_delimiters(unescaped)
+
+    unescaped_tokens = count_estimated_tokens(unescaped)
+    escaped_tokens = count_estimated_tokens(escaped)
+    assert escaped_tokens > unescaped_tokens
+
+    # Set budget to unescaped_tokens so it only fits if XML escaping overhead were ignored
+    monkeypatch.setattr(settings, "MAX_CONTEXT_TOKENS", unescaped_tokens)
+
+    retrieval_response = RetrievalResponse(
+        query="Compare values",
+        strategy="hybrid_rerank",
+        results=[
+            ChunkResult(
+                chunk_id="xml-1",
+                document_id=1,
+                content=raw_text,
+                metadata={"filename": "math.txt", "page_number": 1},
+            )
+        ],
+        execution_time_ms=40.0,
+    )
+
+    ctx = build_context(retrieval_response)
+    assert ctx.included_chunk_count == 0
+    assert ctx.excluded_due_to_budget_count == 1
+    
+# ---------------------------------------------------------------------------
+# 7. End-to-End Pipeline & API Integration Checks (Increment 2 — Step 3)
+# ---------------------------------------------------------------------------
+
+
+def test_generate_rag_response_end_to_end_success_and_repeated_requests():
+    from app.generation.schemas import StructuredLLMResponse
+
+    mock_db = MagicMock()
+    mock_retrieval_1 = RetrievalResponse(
+        query="What is the return window?",
+        strategy="hybrid_rerank",
+        results=_make_sample_chunks(),
+        execution_time_ms=110.0,
+    )
+    mock_llm_1 = StructuredLLMResponse(
+        parsed_output=StructuredGenerationOutput(
+            answer="You may return unused products within 14 days [S1].",
+            citation_ids=["S1"],
+        ),
+        raw_content='{"answer": "You may return unused products within 14 days [S1].", "citation_ids": ["S1"]}',
+        model_name=settings.LLM_MODEL_NAME,
+        input_tokens=320,
+        output_tokens=28,
+        total_tokens=348,
+        execution_time_ms=410.0,
+        finish_reason="stop",
+    )
+
+    timings: dict[str, float] = {}
+    with (
+        patch("app.generation.pipeline.retrieve_chunks", return_value=mock_retrieval_1),
+        patch("app.generation.pipeline.llm_service.generate_structured", return_value=mock_llm_1),
+    ):
+        res_1 = generate_rag_response(
+            db=mock_db,
+            request=GenerationRequest(query="What is the return window?"),
+            timings_out=timings,
+        )
+
+    assert res_1.has_context is True
+    assert res_1.llm_called is True
+    assert res_1.citation_ids == ["S1"]
+    assert len(res_1.cited_sources) == 1
+    assert res_1.cited_sources[0].chunk_id == "chunk-101"
+    assert timings["rag_total_ms"] >= 0.0
+
+    # Second sequential request reusing the same timings dict must bypass LLM and retain no stale data
+    empty_retrieval = RetrievalResponse(
+        query="Do you sell rockets?",
+        strategy="hybrid_rerank",
+        results=[],
+        execution_time_ms=45.0,
+    )
+    with (
+        patch("app.generation.pipeline.retrieve_chunks", return_value=empty_retrieval),
+        patch("app.generation.pipeline.llm_service.generate_structured") as mock_llm_bypass,
+    ):
+        res_2 = generate_rag_response(
+            db=mock_db,
+            request=GenerationRequest(query="Do you sell rockets?"),
+            timings_out=timings,
+        )
+
+    mock_llm_bypass.assert_not_called()
+    assert res_2.has_context is False
+    assert res_2.llm_called is False
+    assert res_2.citation_ids == []
+    assert res_2.cited_sources == []
+    assert timings["prompt_construction_ms"] == 0.0
+    assert timings["llm_generation_ms"] == 0.0
+
+
+def test_budget_excluded_chunk_cannot_be_cited(monkeypatch):
+    from app.generation.context_builder import _format_evidence_block, count_estimated_tokens
+    from app.generation.prompts import escape_xml_delimiters
+    from app.generation.schemas import StructuredLLMResponse
+
+    chunk_1 = ChunkResult(
+        chunk_id="c-fit",
+        document_id=1,
+        content="Fits in budget.",
+        metadata={"filename": "a.txt", "page_number": 1},
+    )
+    chunk_2 = ChunkResult(
+        chunk_id="c-excluded",
+        document_id=2,
+        content="Excluded oversized chunk " * 60,
+        metadata={"filename": "b.txt", "page_number": 1},
+    )
+
+    fit_tokens = count_estimated_tokens(
+        escape_xml_delimiters(_format_evidence_block("S1", "a.txt", 1, [], "Fits in budget."))
+    )
+    monkeypatch.setattr(settings, "MAX_CONTEXT_TOKENS", fit_tokens + 2)
+
+    mock_db = MagicMock()
+    mock_retrieval = RetrievalResponse(
+        query="Policy?",
+        strategy="hybrid_rerank",
+        results=[chunk_1, chunk_2],
+        execution_time_ms=70.0,
+    )
+    bad_llm_response = StructuredLLMResponse(
+        parsed_output=StructuredGenerationOutput(
+            answer="Policy details [S1] [S2].",
+            citation_ids=["S1", "S2"],
+        ),
+        model_name=settings.LLM_MODEL_NAME,
+        execution_time_ms=250.0,
+        finish_reason="stop",
+    )
+
+    timings: dict[str, float] = {}
+    with (
+        patch("app.generation.pipeline.retrieve_chunks", return_value=mock_retrieval),
+        patch("app.generation.pipeline.llm_service.generate_structured", return_value=bad_llm_response),
+    ):
+        with pytest.raises(LLMGenerationError, match="invalid citation identifier"):
+            generate_rag_response(
+                db=mock_db,
+                request=GenerationRequest(query="Policy?"),
+                timings_out=timings,
+            )
+
+    assert "rag_total_ms" in timings and timings["rag_total_ms"] >= 0.0
+
+
+def test_rag_api_endpoint_response_contract_and_error_mapping():
+    from fastapi.testclient import TestClient
+    from app.db.session import get_db
+    from app.generation.exceptions import (
+        LLMProviderUnavailableError,
+        LLMRateLimitError,
+        LLMTimeoutError,
+    )
+    from app.generation.schemas import StructuredLLMResponse
+    from app.main import app
+
+    def _override_get_db():
+        yield MagicMock()
+
+    previous_overrides = dict(app.dependency_overrides)
+    app.dependency_overrides[get_db] = _override_get_db
+    client = TestClient(app)
+
+    try:
+        # 1. Successful 200 public contract check (no internal scores/prompts/tokens exposed)
+        mock_retrieval = RetrievalResponse(
+            query="Return window?",
+            strategy="hybrid_rerank",
+            results=_make_sample_chunks(),
+            execution_time_ms=90.0,
+        )
+        mock_llm = StructuredLLMResponse(
+            parsed_output=StructuredGenerationOutput(
+                answer="Unused products can be returned within 14 days [S1].",
+                citation_ids=["S1"],
+            ),
+            model_name=settings.LLM_MODEL_NAME,
+            input_tokens=300,
+            output_tokens=20,
+            total_tokens=320,
+            execution_time_ms=350.0,
+            finish_reason="stop",
+        )
+
+        with (
+            patch("app.generation.pipeline.retrieve_chunks", return_value=mock_retrieval),
+            patch("app.generation.pipeline.llm_service.generate_structured", return_value=mock_llm),
+        ):
+            resp = client.post("/api/v1/rag/query", json={"query": "Return window?"})
+
+        assert resp.status_code == 200
+        body = resp.json()
+        assert set(body.keys()) == {
+            "request_id",
+            "query",
+            "answer",
+            "has_context",
+            "citations",
+            "model_name",
+            "prompt_version",
+            "execution_time_ms",
+        }
+        assert body["has_context"] is True
+        assert len(body["citations"]) == 1
+        assert body["citations"][0]["citation_id"] == "S1"
+
+        # 2. Provider failure HTTP status mapping
+        error_cases = [
+            (LLMRateLimitError("rate limit"), 429),
+            (LLMGenerationError("bad structured output"), 502),
+            (LLMProviderUnavailableError("down"), 503),
+            (LLMTimeoutError("timeout"), 504),
+        ]
+        for exc, expected_status in error_cases:
+            with patch("app.main.generate_rag_response", side_effect=exc):
+                err_resp = client.post("/api/v1/rag/query", json={"query": "Return window?"})
+                assert err_resp.status_code == expected_status
+    finally:
+        app.dependency_overrides.clear()
+        app.dependency_overrides.update(previous_overrides)

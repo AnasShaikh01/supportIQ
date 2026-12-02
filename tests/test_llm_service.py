@@ -15,7 +15,11 @@ from app.generation.exceptions import (
     LLMTimeoutError,
 )
 from app.generation.llm_service import LLMService
-from app.generation.schemas import LLMResponse
+from app.generation.schemas import (
+    LLMResponse,
+    StructuredGenerationOutput,
+    StructuredLLMResponse,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -142,6 +146,80 @@ def test_generate_server_error_raises_provider_unavailable_error(monkeypatch):
         with pytest.raises(LLMProviderUnavailableError):
             service.generate([HumanMessage(content="Hello")])
 
+def test_generate_structured_valid_output_returns_structured_response(monkeypatch):
+    monkeypatch.setattr(settings, "GROQ_API_KEY", SecretStr("gsk_test_dummy_key"))
+
+    parsed = StructuredGenerationOutput(
+        answer="You can return items within 14 days [S1].",
+        citation_ids=["S1"],
+    )
+    raw_msg = AIMessage(
+        content='{"answer": "You can return items within 14 days [S1].", "citation_ids": ["S1"]}',
+        usage_metadata={"input_tokens": 45, "output_tokens": 22, "total_tokens": 67},
+        response_metadata={"finish_reason": "stop"},
+    )
+
+    mock_structured_runnable = MagicMock()
+    mock_structured_runnable.invoke.return_value = {
+        "raw": raw_msg,
+        "parsed": parsed,
+        "parsing_error": None,
+    }
+
+    mock_client = MagicMock()
+    mock_client.with_structured_output.return_value = mock_structured_runnable
+
+    with patch("app.generation.llm_service.ChatGroq", return_value=mock_client):
+        service = LLMService()
+        timings: dict[str, float] = {}
+        result = service.generate_structured(
+            [
+                SystemMessage(content="System rules"),
+                HumanMessage(content="Return window?"),
+            ],
+            timings_out=timings,
+        )
+
+    assert isinstance(result, StructuredLLMResponse)
+    assert result.parsed_output == parsed
+    assert result.input_tokens == 45
+    assert result.output_tokens == 22
+    assert result.total_tokens == 67
+    assert result.finish_reason == "stop"
+    assert "llm_generation_ms" in timings
+    mock_client.with_structured_output.assert_called_once_with(
+        StructuredGenerationOutput,
+        method="json_schema",
+        include_raw=True,
+    )
+
+
+def test_generate_structured_truncated_response_raises_generation_error(monkeypatch):
+    monkeypatch.setattr(settings, "GROQ_API_KEY", SecretStr("gsk_test_dummy_key"))
+    parsed = StructuredGenerationOutput(
+        answer="Partial truncated answer [S1]",
+        citation_ids=["S1"],
+    )
+    raw_msg = AIMessage(
+        content='{"answer": "Partial truncated answer [S1]", "citation_ids": ["S1"]}',
+        usage_metadata={"input_tokens": 50, "output_tokens": 1024, "total_tokens": 1074},
+        response_metadata={"finish_reason": "length"},
+    )
+
+    mock_structured_runnable = MagicMock()
+    mock_structured_runnable.invoke.return_value = {
+        "raw": raw_msg,
+        "parsed": parsed,
+        "parsing_error": None,
+    }
+
+    mock_client = MagicMock()
+    mock_client.with_structured_output.return_value = mock_structured_runnable
+
+    with patch("app.generation.llm_service.ChatGroq", return_value=mock_client):
+        service = LLMService()
+        with pytest.raises(LLMGenerationError, match="truncated before completion"):
+            service.generate_structured([HumanMessage(content="Explain everything")])
 
 @pytest.mark.parametrize("empty_content", ["", "   \n\t  ", []])
 def test_generate_empty_content_raises_generation_error(monkeypatch, empty_content):

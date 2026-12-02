@@ -1,9 +1,10 @@
 import logging
 import time
-from typing import Sequence, Optional, Dict, Any
+from typing import Any, Callable, Dict, Optional, Sequence
 import groq
 from langchain_core.messages import BaseMessage
 from langchain_groq import ChatGroq
+from pydantic import ValidationError
 from app.core.config import settings
 from app.generation.exceptions import (
     LLMConfigurationError,
@@ -13,7 +14,11 @@ from app.generation.exceptions import (
     LLMRateLimitError,
     LLMTimeoutError,
 )
-from app.generation.schemas import LLMResponse
+from app.generation.schemas import (
+    LLMResponse,
+    StructuredGenerationOutput,
+    StructuredLLMResponse,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -72,8 +77,11 @@ class LLMService:
 
     @staticmethod
     def _extract_usage_and_metadata(
-        response: BaseMessage,
+        response: Optional[BaseMessage],
     ) -> tuple[Optional[int], Optional[int], Optional[int], Optional[str]]:
+        if response is None:
+            return None, None, None, None
+
         input_tokens: Optional[int] = None
         output_tokens: Optional[int] = None
         total_tokens: Optional[int] = None
@@ -99,20 +107,17 @@ class LLMService:
 
         return input_tokens, output_tokens, total_tokens, finish_reason
 
-    def generate(
+    def _execute_groq_call(
         self,
-        messages: Sequence[BaseMessage],
+        call_fn: Callable[[ChatGroq], Any],
         timings_out: Optional[Dict[str, float]] = None,
-    ) -> LLMResponse:
-        if not messages:
-            raise ValueError("Messages sequence cannot be empty.")
-
+    ) -> tuple[Any, float]:
         start_time = time.perf_counter()
         execution_time_ms: float = 0.0
 
         try:
             client = self._get_client()
-            raw_response = client.invoke(list(messages))
+            raw_result = call_fn(client)
         except LLMConfigurationError:
             raise
         except groq.APITimeoutError as exc:
@@ -152,7 +157,6 @@ class LLMService:
                 exc_info=True,
             )
             raise LLMInvalidRequestError("LLM provider rejected the request or model.") from exc
-            raise LLMInvalidRequestError("LLM provider rejected the request.") from exc
         except groq.APIStatusError as exc:
             status_code = getattr(exc, "status_code", None)
             logger.error(
@@ -177,6 +181,40 @@ class LLMService:
             if timings_out is not None:
                 timings_out["llm_generation_ms"] = execution_time_ms
 
+        return raw_result, execution_time_ms
+
+    @staticmethod
+    def _is_truncated(finish_reason: Optional[str]) -> bool:
+        return finish_reason in {"length", "max_tokens"}
+
+    @staticmethod
+    def _warn_if_truncated(
+        finish_reason: Optional[str],
+        output_tokens: Optional[int],
+    ) -> None:
+        if LLMService._is_truncated(finish_reason):
+            logger.warning(
+                "LLM generation truncated due to max token limit (model=%s, max_tokens=%s, output_tokens=%s, finish_reason=%s)",
+                settings.LLM_MODEL_NAME,
+                settings.LLM_MAX_TOKENS,
+                output_tokens,
+                finish_reason,
+            )
+
+    def generate(
+        self,
+        messages: Sequence[BaseMessage],
+        timings_out: Optional[Dict[str, float]] = None,
+    ) -> LLMResponse:
+        if not messages:
+            raise ValueError("Messages sequence cannot be empty.")
+
+        msg_list = list(messages)
+        raw_response, execution_time_ms = self._execute_groq_call(
+            lambda client: client.invoke(msg_list),
+            timings_out=timings_out,
+        )
+
         content = self._extract_text_content(getattr(raw_response, "content", None))
         if not content.strip():
             logger.error(
@@ -187,15 +225,7 @@ class LLMService:
             raise LLMGenerationError("LLM returned an empty or unusable response.")
 
         input_tokens, output_tokens, total_tokens, finish_reason = self._extract_usage_and_metadata(raw_response)
-
-        if finish_reason in {"length", "max_tokens"}:
-            logger.warning(
-                "LLM generation truncated due to max token limit (model=%s, max_tokens=%s, output_tokens=%s, finish_reason=%s)",
-                settings.LLM_MODEL_NAME,
-                settings.LLM_MAX_TOKENS,
-                output_tokens,
-                finish_reason,
-            )
+        self._warn_if_truncated(finish_reason, output_tokens)
 
         logger.info(
             "LLM generation completed (provider=groq, model=%s, latency=%.2f ms, input_tokens=%s, output_tokens=%s, total_tokens=%s, finish_reason=%s)",
@@ -209,6 +239,103 @@ class LLMService:
 
         return LLMResponse(
             content=content,
+            model_name=settings.LLM_MODEL_NAME,
+            provider="groq",
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            total_tokens=total_tokens,
+            execution_time_ms=execution_time_ms,
+            finish_reason=finish_reason,
+        )
+
+    def generate_structured(
+        self,
+        messages: Sequence[BaseMessage],
+        timings_out: Optional[Dict[str, float]] = None,
+    ) -> StructuredLLMResponse:
+        """
+        Invoke Groq using explicit native JSON-schema enforcement (method='json_schema')
+        and validate against StructuredGenerationOutput without silent text fallback.
+        """
+        if not messages:
+            raise ValueError("Messages sequence cannot be empty.")
+
+        msg_list = list(messages)
+        structured_result, execution_time_ms = self._execute_groq_call(
+            lambda client: client.with_structured_output(
+                StructuredGenerationOutput,
+                method="json_schema",
+                include_raw=True,
+            ).invoke(msg_list),
+            timings_out=timings_out,
+        )
+
+        if not isinstance(structured_result, dict):
+            logger.error(
+                "Unexpected structured output container type (model=%s, type=%s)",
+                settings.LLM_MODEL_NAME,
+                type(structured_result).__name__,
+            )
+            raise LLMGenerationError("LLM returned an invalid structured response envelope.")
+
+        raw_message: Optional[BaseMessage] = structured_result.get("raw")
+        parsed_obj = structured_result.get("parsed")
+        parsing_error = structured_result.get("parsing_error")
+
+        input_tokens, output_tokens, total_tokens, finish_reason = self._extract_usage_and_metadata(raw_message)
+
+        if self._is_truncated(finish_reason):
+            self._warn_if_truncated(finish_reason, output_tokens)
+            raise LLMGenerationError(
+                "LLM structured response was truncated before completion."
+            )
+
+        raw_content = (
+            self._extract_text_content(getattr(raw_message, "content", None))
+            if raw_message is not None
+            else ""
+        )
+
+        if parsing_error is not None or parsed_obj is None:
+            logger.error(
+                "Structured output parsing failed (model=%s, latency=%.2f ms, finish_reason=%s, error=%s)",
+                settings.LLM_MODEL_NAME,
+                execution_time_ms,
+                finish_reason,
+                parsing_error,
+            )
+            raise LLMGenerationError("LLM failed to produce a valid structured response.") from (
+                parsing_error if isinstance(parsing_error, BaseException) else None
+            )
+
+        if isinstance(parsed_obj, StructuredGenerationOutput):
+            validated_output = parsed_obj
+        else:
+            try:
+                validated_output = StructuredGenerationOutput.model_validate(parsed_obj)
+            except ValidationError as exc:
+                logger.error(
+                    "Structured output schema validation failed (model=%s, latency=%.2f ms)",
+                    settings.LLM_MODEL_NAME,
+                    execution_time_ms,
+                    exc_info=True,
+                )
+                raise LLMGenerationError("LLM structured response failed schema validation.") from exc
+
+        logger.info(
+            "Structured LLM generation completed (provider=groq, model=%s, latency=%.2f ms, input_tokens=%s, output_tokens=%s, total_tokens=%s, finish_reason=%s, citations=%d)",
+            settings.LLM_MODEL_NAME,
+            execution_time_ms,
+            input_tokens,
+            output_tokens,
+            total_tokens,
+            finish_reason,
+            len(validated_output.citation_ids),
+        )
+
+        return StructuredLLMResponse(
+            parsed_output=validated_output,
+            raw_content=raw_content,
             model_name=settings.LLM_MODEL_NAME,
             provider="groq",
             input_tokens=input_tokens,
