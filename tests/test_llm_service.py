@@ -16,6 +16,7 @@ from app.generation.exceptions import (
 )
 from app.generation.llm_service import LLMService
 from app.generation.schemas import (
+    AnswerabilityStatus,
     LLMResponse,
     StructuredGenerationOutput,
     StructuredLLMResponse,
@@ -152,6 +153,10 @@ def test_generate_structured_valid_output_returns_structured_response(monkeypatc
     parsed = StructuredGenerationOutput(
         answer="You can return items within 14 days [S1].",
         citation_ids=["S1"],
+        answerability_status=AnswerabilityStatus.ANSWERABLE,
+        unanswered_aspects=[],
+        clarification_question=None,
+        escalation_recommended=False,
     )
     raw_msg = AIMessage(
         content='{"answer": "You can return items within 14 days [S1].", "citation_ids": ["S1"]}',
@@ -199,6 +204,10 @@ def test_generate_structured_truncated_response_raises_generation_error(monkeypa
     parsed = StructuredGenerationOutput(
         answer="Partial truncated answer [S1]",
         citation_ids=["S1"],
+        answerability_status=AnswerabilityStatus.ANSWERABLE,
+        unanswered_aspects=[],
+        clarification_question=None,
+        escalation_recommended=False,
     )
     raw_msg = AIMessage(
         content='{"answer": "Partial truncated answer [S1]", "citation_ids": ["S1"]}',

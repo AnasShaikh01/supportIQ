@@ -216,8 +216,10 @@ def rag_query(request: GenerationRequest, db: Session = Depends(get_db)):
     model_name = result.llm_response.model_name if result.llm_response is not None else None
 
     logger.info(
-        "RAG API completed (request_id=%s, status=200, has_context=%s, llm_called=%s, citations=%d, rag_total_ms=%.2f)",
+        "RAG API completed (request_id=%s, status=200, answerability=%s, escalation=%s, has_context=%s, llm_called=%s, citations=%d, rag_total_ms=%.2f)",
         request_id,
+        result.answerability_status.value,
+        result.escalation_recommended,
         result.has_context,
         result.llm_called,
         len(result.cited_sources),
@@ -230,6 +232,10 @@ def rag_query(request: GenerationRequest, db: Session = Depends(get_db)):
         answer=result.answer,
         has_context=result.has_context,
         citations=result.cited_sources,
+        answerability_status=result.answerability_status,
+        unanswered_aspects=result.unanswered_aspects,
+        clarification_question=result.clarification_question,
+        escalation_recommended=result.escalation_recommended,
         model_name=model_name,
         prompt_version=result.prompt_version,
         execution_time_ms=result.execution_time_ms,

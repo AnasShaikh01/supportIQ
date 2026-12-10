@@ -1,7 +1,17 @@
+from enum import Enum
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 from app.retrieval.schemas import RetrievalResponse
 
+class AnswerabilityStatus(str, Enum):
+    """Predefined answerability classifications for single-turn RAG generation."""
+
+    ANSWERABLE = "answerable"
+    PARTIALLY_ANSWERABLE = "partially_answerable"
+    INSUFFICIENT_CONTEXT = "insufficient_context"
+    OUT_OF_DOMAIN = "out_of_domain"
+    CONFLICTING_INFORMATION = "conflicting_information"
+    CLARIFICATION_REQUIRED = "clarification_required"
 
 class StructuredGenerationOutput(BaseModel):
     """Schema enforced on the LLM's structured JSON response."""
@@ -16,6 +26,22 @@ class StructuredGenerationOutput(BaseModel):
         ...,
         description="Required list of source citation IDs (e.g., ['S1', 'S2']) used in the answer; pass [] if none used",
     )
+    answerability_status: AnswerabilityStatus = Field(
+        ...,
+        description="Classification of how reliably the retrieved context answers the customer's question",
+    )
+    unanswered_aspects: List[str] = Field(
+        ...,
+        description="Specific parts of the customer's question not covered by the retrieved context; pass [] if fully answered or not applicable",
+    )
+    clarification_question: Optional[str] = Field(
+        ...,
+        description="Focused follow-up question when answerability_status is clarification_required; null otherwise",
+    )
+    escalation_recommended: bool = Field(
+        ...,
+        description="Whether human support escalation is recommended (e.g., unresolved policy conflicts or missing critical support info)",
+    )
 
     @field_validator("answer")
     @classmethod
@@ -24,6 +50,14 @@ class StructuredGenerationOutput(BaseModel):
             raise ValueError("Structured generation answer cannot be empty.")
         return value.strip()
 
+class ResponseValidationResult(BaseModel):
+    """Internal validation outcome for a structured generation output."""
+
+    is_valid: bool = Field(..., description="Whether the response passed runtime validation")
+    errors: List[str] = Field(
+        default_factory=list,
+        description="Specific validation failure descriptions when is_valid is False",
+    )
 
 class LLMResponse(BaseModel):
     content: str = Field(..., description="Generated text returned by the LLM")
@@ -34,7 +68,6 @@ class LLMResponse(BaseModel):
     total_tokens: Optional[int] = Field(default=None, description="Total tokens consumed")
     execution_time_ms: float = Field(..., description="End-to-end inference latency including retries")
     finish_reason: Optional[str] = Field(default=None, description="Stop/finish reason reported by provider")
-
 
 class StructuredLLMResponse(BaseModel):
     """Internal inference result pairing parsed structured output with raw LLM metadata."""
@@ -55,7 +88,6 @@ class StructuredLLMResponse(BaseModel):
     execution_time_ms: float = Field(..., description="End-to-end inference latency including retries")
     finish_reason: Optional[str] = Field(default=None, description="Stop/finish reason reported by provider")
 
-
 class GenerationRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -72,13 +104,11 @@ class GenerationRequest(BaseModel):
             raise ValueError("Query cannot be empty or contain only whitespace.")
         return value
 
-
 class RetrievalScores(BaseModel):
     similarity_score: Optional[float] = None
     keyword_score: Optional[float] = None
     rrf_score: Optional[float] = None
     rerank_score: Optional[float] = None
-
 
 class DuplicateSourceReference(BaseModel):
     chunk_id: str
@@ -88,7 +118,6 @@ class DuplicateSourceReference(BaseModel):
     chunk_index: Optional[int] = None
     heading_path: List[str] = Field(default_factory=list)
     retrieval_scores: RetrievalScores
-
 
 class SourceMappingEntry(BaseModel):
     citation_id: str = Field(..., description="Request-scoped citation identifier (e.g., S1, S2)")
@@ -103,7 +132,6 @@ class SourceMappingEntry(BaseModel):
         default_factory=list,
         description="Provenance records for deduplicated identical chunks",
     )
-
 
 class ContextBuildResult(BaseModel):
     formatted_context: str = Field(
@@ -139,7 +167,6 @@ class ContextBuildResult(BaseModel):
     def has_context(self) -> bool:
         return self.included_chunk_count > 0
 
-
 class GenerationRetrievalResult(BaseModel):
     retrieval_response: RetrievalResponse = Field(
         ...,
@@ -155,11 +182,9 @@ class GenerationRetrievalResult(BaseModel):
     def has_context(self) -> bool:
         return self.context_result.has_context
 
-
 # ---------------------------------------------------------------------------
 # Public API Response Schemas
 # ---------------------------------------------------------------------------
-
 
 class CitedSource(BaseModel):
     citation_id: str = Field(..., description="Citation identifier referenced in the answer (e.g., S1)")
@@ -168,7 +193,6 @@ class CitedSource(BaseModel):
     chunk_id: str = Field(..., description="Source chunk identifier")
     page_number: Optional[int] = Field(default=None, description="Source page number if available")
     heading_path: List[str] = Field(default_factory=list, description="Section heading path if available")
-
 
 class RAGGenerationResult(BaseModel):
     query: str = Field(..., description="Original customer question")
@@ -181,9 +205,34 @@ class RAGGenerationResult(BaseModel):
         default_factory=list,
         description="Resolved source references matching the structured citation IDs",
     )
+    answerability_status: AnswerabilityStatus = Field(
+        ...,
+        description="Answerability classification for the customer query given the retrieved context",
+    )
+    unanswered_aspects: List[str] = Field(
+        default_factory=list,
+        description="Specific sub-questions or aspects not covered in the retrieved evidence",
+    )
+    clarification_question: Optional[str] = Field(
+        default=None,
+        description="Focused clarifying question when additional customer details are required",
+    )
+    escalation_recommended: bool = Field(
+        default=False,
+        description="Advisory flag indicating whether human agent escalation is recommended",
+    )
     prompt_version: str = Field(..., description="Prompt template version used for generation")
     has_context: bool = Field(..., description="Whether usable context chunks were available")
     llm_called: bool = Field(..., description="Whether the generation LLM was invoked")
+    generation_attempts: int = Field(
+        default=0,
+        ge=0,
+        description="Number of logical LLM generation calls executed (0 when bypassed, 1 normal, max 2 with corrective retry)",
+    )
+    validation_result: Optional[ResponseValidationResult] = Field(
+        default=None,
+        description="Internal validation result for the accepted generation output",
+    )
     citation_map: Dict[str, SourceMappingEntry] = Field(
         default_factory=dict,
         description="Internal citation ID to source metadata mapping",
@@ -202,7 +251,6 @@ class RAGGenerationResult(BaseModel):
     )
     execution_time_ms: float = Field(..., ge=0.0, description="Total end-to-end RAG latency in milliseconds")
 
-
 class RAGQueryResponse(BaseModel):
     request_id: str = Field(..., description="Unique request tracking identifier")
     query: str = Field(..., description="Original customer question")
@@ -211,6 +259,22 @@ class RAGQueryResponse(BaseModel):
     citations: List[CitedSource] = Field(
         default_factory=list,
         description="Source references extracted from the generated answer and resolved against the citation map.",
+    )
+    answerability_status: AnswerabilityStatus = Field(
+        ...,
+        description="Classification indicating whether the question was answered, partially answered, or abstained",
+    )
+    unanswered_aspects: List[str] = Field(
+        default_factory=list,
+        description="Unanswered parts of the query when evidence is incomplete",
+    )
+    clarification_question: Optional[str] = Field(
+        default=None,
+        description="Clarifying question when customer details are required to determine the applicable rule",
+    )
+    escalation_recommended: bool = Field(
+        default=False,
+        description="Advisory flag indicating whether human support escalation is recommended",
     )
     model_name: Optional[str] = Field(
         default=None,

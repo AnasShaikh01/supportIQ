@@ -18,8 +18,14 @@ from app.generation.pipeline import (
     resolve_structured_citations,
     retrieve_generation_context,
 )
-from app.generation.prompts import PROMPT_VERSION, build_rag_messages
+from app.generation.prompts import (
+    PROMPT_VERSION,
+    build_corrective_rag_messages,
+    build_rag_messages,
+)
+from app.generation.response_validator import validate_structured_response
 from app.generation.schemas import (
+    AnswerabilityStatus,
     CitedSource,
     ContextBuildResult,
     DuplicateSourceReference,
@@ -28,6 +34,7 @@ from app.generation.schemas import (
     LLMResponse,
     RAGGenerationResult,
     RAGQueryResponse,
+    ResponseValidationResult,
     RetrievalScores,
     SourceMappingEntry,
     StructuredGenerationOutput,
@@ -38,8 +45,10 @@ __all__ = [
     "LLMService",
     "llm_service",
     "LLMResponse",
+    "AnswerabilityStatus",
     "StructuredGenerationOutput",
     "StructuredLLMResponse",
+    "ResponseValidationResult",
     "GenerationRequest",
     "GenerationRetrievalResult",
     "RAGGenerationResult",
@@ -54,6 +63,8 @@ __all__ = [
     "calculate_context_token_budget",
     "count_estimated_tokens",
     "build_rag_messages",
+    "build_corrective_rag_messages",
+    "validate_structured_response",
     "retrieve_generation_context",
     "generate_rag_response",
     "resolve_structured_citations",

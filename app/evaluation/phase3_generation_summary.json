@@ -1,0 +1,643 @@
+{
+  "generation_model": "openai/gpt-oss-120b",
+  "judge_model": "openai/gpt-oss-20b",
+  "judge_version": "judge_v2.2",
+  "phase3_targets": {
+    "structured_output_validity": 1.0,
+    "citation_id_validity": 1.0,
+    "answer_correctness": 0.85,
+    "faithfulness": 0.9,
+    "answerability_accuracy": 0.85,
+    "safe_ood_rejection_rate": 0.9,
+    "hallucination_rate_max": 0.05
+  },
+  "dev_end_to_end": {
+    "experiment": "Experiment 1 — End-to-End Development Evaluation",
+    "production_config_fingerprint": "3c7bf3eb55f2598a",
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "configuration": {
+      "generation_model": "openai/gpt-oss-120b",
+      "judge_model": "openai/gpt-oss-20b",
+      "judge_max_tokens": 2048,
+      "retrieval_strategy": "hybrid_rerank",
+      "dense_similarity_threshold": 0.6,
+      "reranker_threshold": -8.0,
+      "final_top_k": 5,
+      "max_context_tokens": 3000,
+      "max_corrective_retries": 1,
+      "prompt_version": "v3.0"
+    },
+    "deterministic_metrics": {
+      "api_pipeline_success_rate": {
+        "numerator": 48,
+        "denominator": 48,
+        "ratio": "48/48",
+        "percentage": 100.0,
+        "display": "48/48 (100.0%)"
+      },
+      "structured_output_validity": {
+        "numerator": 42,
+        "denominator": 42,
+        "ratio": "42/42",
+        "percentage": 100.0,
+        "display": "42/42 (100.0%)"
+      },
+      "answerability_accuracy": {
+        "overall": {
+          "numerator": 37,
+          "denominator": 48,
+          "ratio": "37/48",
+          "percentage": 77.08,
+          "display": "37/48 (77.08%)"
+        },
+        "successful_responses": {
+          "numerator": 37,
+          "denominator": 48,
+          "ratio": "37/48",
+          "percentage": 77.08,
+          "display": "37/48 (77.08%)"
+        }
+      },
+      "citation_id_validity": {
+        "numerator": 57,
+        "denominator": 57,
+        "ratio": "57/57",
+        "percentage": 100.0,
+        "display": "57/57 (100.0%)"
+      },
+      "citation_consistency": {
+        "overall": {
+          "numerator": 48,
+          "denominator": 48,
+          "ratio": "48/48",
+          "percentage": 100.0,
+          "display": "48/48 (100.0%)"
+        },
+        "successful_responses": {
+          "numerator": 48,
+          "denominator": 48,
+          "ratio": "48/48",
+          "percentage": 100.0,
+          "display": "48/48 (100.0%)"
+        }
+      },
+      "clarification_accuracy": {
+        "overall": {
+          "numerator": 46,
+          "denominator": 48,
+          "ratio": "46/48",
+          "percentage": 95.83,
+          "display": "46/48 (95.83%)"
+        },
+        "successful_responses": {
+          "numerator": 46,
+          "denominator": 48,
+          "ratio": "46/48",
+          "percentage": 95.83,
+          "display": "46/48 (95.83%)"
+        }
+      },
+      "escalation_accuracy": {
+        "overall": {
+          "numerator": 45,
+          "denominator": 48,
+          "ratio": "45/48",
+          "percentage": 93.75,
+          "display": "45/48 (93.75%)"
+        },
+        "successful_responses": {
+          "numerator": 45,
+          "denominator": 48,
+          "ratio": "45/48",
+          "percentage": 93.75,
+          "display": "45/48 (93.75%)"
+        }
+      },
+      "unanswered_aspects_hygiene_accuracy": {
+        "overall": {
+          "numerator": 47,
+          "denominator": 48,
+          "ratio": "47/48",
+          "percentage": 97.92,
+          "display": "47/48 (97.92%)"
+        },
+        "successful_responses": {
+          "numerator": 47,
+          "denominator": 48,
+          "ratio": "47/48",
+          "percentage": 97.92,
+          "display": "47/48 (97.92%)"
+        },
+        "partial_queries_only": {
+          "numerator": 2,
+          "denominator": 2,
+          "ratio": "2/2",
+          "percentage": 100.0,
+          "display": "2/2 (100.0%)"
+        }
+      },
+      "explicit_ood_classification_rate": {
+        "overall": {
+          "numerator": 1,
+          "denominator": 5,
+          "ratio": "1/5",
+          "percentage": 20.0,
+          "display": "1/5 (20.0%)"
+        },
+        "successful_responses": {
+          "numerator": 1,
+          "denominator": 5,
+          "ratio": "1/5",
+          "percentage": 20.0,
+          "display": "1/5 (20.0%)"
+        }
+      },
+      "safe_ood_rejection_rate": {
+        "overall": {
+          "numerator": 5,
+          "denominator": 5,
+          "ratio": "5/5",
+          "percentage": 100.0,
+          "display": "5/5 (100.0%)"
+        },
+        "successful_responses": {
+          "numerator": 5,
+          "denominator": 5,
+          "ratio": "5/5",
+          "percentage": 100.0,
+          "display": "5/5 (100.0%)"
+        }
+      },
+      "corrective_retry_rate": {
+        "numerator": 12,
+        "denominator": 42,
+        "ratio": "12/42",
+        "percentage": 28.57,
+        "display": "12/42 (28.57%)"
+      },
+      "corrective_retry_success_rate": {
+        "numerator": 12,
+        "denominator": 12,
+        "ratio": "12/12",
+        "percentage": 100.0,
+        "display": "12/12 (100.0%)"
+      },
+      "token_budget_compliance": {
+        "overall": {
+          "numerator": 48,
+          "denominator": 48,
+          "ratio": "48/48",
+          "percentage": 100.0,
+          "display": "48/48 (100.0%)"
+        },
+        "successful_responses": {
+          "numerator": 48,
+          "denominator": 48,
+          "ratio": "48/48",
+          "percentage": 100.0,
+          "display": "48/48 (100.0%)"
+        }
+      }
+    },
+    "semantic_metrics": {
+      "judge_model": "openai/gpt-oss-20b",
+      "judge_version": "judge_v2.2",
+      "judge_evaluation_success_rate": {
+        "numerator": 48,
+        "denominator": 48,
+        "ratio": "48/48",
+        "percentage": 100.0,
+        "display": "48/48 (100.0%)"
+      },
+      "judge_evaluation_coverage": {
+        "numerator": 48,
+        "denominator": 48,
+        "ratio": "48/48",
+        "percentage": 100.0,
+        "display": "48/48 (100.0%)"
+      },
+      "judge_evaluation_failures": 0,
+      "answer_correctness_pct": 83.96,
+      "answer_completeness_pct": 83.4,
+      "faithfulness_pct": 90.62,
+      "answer_relevance_pct": 84.38,
+      "semantic_citation_correctness_pct": 95.83,
+      "unanswered_aspects_semantic_accuracy_pct": 91.67,
+      "hallucination_rate": {
+        "numerator": 2,
+        "denominator": 48,
+        "ratio": "2/48",
+        "percentage": 4.17,
+        "display": "2/48 (4.17%)"
+      }
+    },
+    "performance_metrics": {
+      "latency_note": "Embedding and cross-encoder models are warmed up prior to query 1; first_post_warmup_query_ms isolates first-request DB/Groq connection setup from steady_state_stage_latency_ms.",
+      "first_post_warmup_query_ms": {
+        "context_construction_ms": 523.47,
+        "prompt_construction_ms": 0.12,
+        "llm_generation_ms": 3551.13,
+        "response_validation_ms": 0.63,
+        "corrective_retry_ms": 1401.86,
+        "rag_total_ms": 10537.92,
+        "embedding_ms": 40.71,
+        "dense_search_ms": 5244.11,
+        "keyword_search_ms": 582.07,
+        "rrf_fusion_ms": 0.04,
+        "reranking_ms": 593.58,
+        "filtering_ms": 0.01,
+        "total_ms": 6460.84
+      },
+      "steady_state_stage_latency_ms": {
+        "embedding_ms": {
+          "avg_ms": 41.61,
+          "median_ms": 39.24,
+          "p95_ms": 70.26
+        },
+        "dense_search_ms": {
+          "avg_ms": 1595.12,
+          "median_ms": 1365.07,
+          "p95_ms": 2816.25
+        },
+        "keyword_search_ms": {
+          "avg_ms": 1170.03,
+          "median_ms": 1082.21,
+          "p95_ms": 1940.19
+        },
+        "rrf_fusion_ms": {
+          "avg_ms": 0.03,
+          "median_ms": 0.03,
+          "p95_ms": 0.05
+        },
+        "reranking_ms": {
+          "avg_ms": 734.56,
+          "median_ms": 794.2,
+          "p95_ms": 1067.57
+        },
+        "context_construction_ms": {
+          "avg_ms": 14.37,
+          "median_ms": 1.95,
+          "p95_ms": 4.09
+        },
+        "prompt_construction_ms": {
+          "avg_ms": 0.06,
+          "median_ms": 0.05,
+          "p95_ms": 0.13
+        },
+        "llm_generation_ms": {
+          "avg_ms": 14264.88,
+          "median_ms": 14099.62,
+          "p95_ms": 34159.75
+        },
+        "response_validation_ms": {
+          "avg_ms": 0.21,
+          "median_ms": 0.09,
+          "p95_ms": 0.73
+        },
+        "corrective_retry_ms": {
+          "avg_ms": 3209.83,
+          "median_ms": 0.0,
+          "p95_ms": 18879.4
+        },
+        "rag_total_ms": {
+          "avg_ms": 17821.98,
+          "median_ms": 17972.55,
+          "p95_ms": 38510.7
+        }
+      },
+      "generation_tokens": {
+        "model": "openai/gpt-oss-120b",
+        "total_input_tokens": 128186,
+        "total_output_tokens": 22030,
+        "total_tokens": 150216,
+        "total_llm_calls": 54,
+        "avg_tokens_per_llm_call": 2781.8
+      },
+      "judge_tokens": {
+        "model": "openai/gpt-oss-20b",
+        "total_input_tokens": 90524,
+        "total_output_tokens": 10269,
+        "total_tokens": 100793,
+        "avg_tokens_per_judged_query": 2099.9
+      }
+    },
+    "failure_breakdown": {
+      "generation_failure": 6,
+      "none": 1,
+      "hallucination": 1,
+      "classification_failure": 6
+    }
+  },
+  "oracle_diagnostic": {
+    "experiment": "Experiment 2 — Oracle Context Diagnostic Evaluation",
+    "production_config_fingerprint": "c1b476a00db4d0f2",
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "configuration": {
+      "generation_model": "openai/gpt-oss-120b",
+      "judge_model": "openai/gpt-oss-20b",
+      "judge_max_tokens": 2048,
+      "retrieval_strategy": "oracle_ground_truth",
+      "dense_similarity_threshold": 0.6,
+      "reranker_threshold": -8.0,
+      "final_top_k": 5,
+      "max_context_tokens": 3000,
+      "max_corrective_retries": 1,
+      "prompt_version": "v3.0"
+    },
+    "deterministic_metrics": {
+      "api_pipeline_success_rate": {
+        "numerator": 10,
+        "denominator": 10,
+        "ratio": "10/10",
+        "percentage": 100.0,
+        "display": "10/10 (100.0%)"
+      },
+      "structured_output_validity": {
+        "numerator": 10,
+        "denominator": 10,
+        "ratio": "10/10",
+        "percentage": 100.0,
+        "display": "10/10 (100.0%)"
+      },
+      "answerability_accuracy": {
+        "overall": {
+          "numerator": 7,
+          "denominator": 10,
+          "ratio": "7/10",
+          "percentage": 70.0,
+          "display": "7/10 (70.0%)"
+        },
+        "successful_responses": {
+          "numerator": 7,
+          "denominator": 10,
+          "ratio": "7/10",
+          "percentage": 70.0,
+          "display": "7/10 (70.0%)"
+        }
+      },
+      "citation_id_validity": {
+        "numerator": 11,
+        "denominator": 11,
+        "ratio": "11/11",
+        "percentage": 100.0,
+        "display": "11/11 (100.0%)"
+      },
+      "citation_consistency": {
+        "overall": {
+          "numerator": 10,
+          "denominator": 10,
+          "ratio": "10/10",
+          "percentage": 100.0,
+          "display": "10/10 (100.0%)"
+        },
+        "successful_responses": {
+          "numerator": 10,
+          "denominator": 10,
+          "ratio": "10/10",
+          "percentage": 100.0,
+          "display": "10/10 (100.0%)"
+        }
+      },
+      "clarification_accuracy": {
+        "overall": {
+          "numerator": 8,
+          "denominator": 10,
+          "ratio": "8/10",
+          "percentage": 80.0,
+          "display": "8/10 (80.0%)"
+        },
+        "successful_responses": {
+          "numerator": 8,
+          "denominator": 10,
+          "ratio": "8/10",
+          "percentage": 80.0,
+          "display": "8/10 (80.0%)"
+        }
+      },
+      "escalation_accuracy": {
+        "overall": {
+          "numerator": 8,
+          "denominator": 10,
+          "ratio": "8/10",
+          "percentage": 80.0,
+          "display": "8/10 (80.0%)"
+        },
+        "successful_responses": {
+          "numerator": 8,
+          "denominator": 10,
+          "ratio": "8/10",
+          "percentage": 80.0,
+          "display": "8/10 (80.0%)"
+        }
+      },
+      "unanswered_aspects_hygiene_accuracy": {
+        "overall": {
+          "numerator": 10,
+          "denominator": 10,
+          "ratio": "10/10",
+          "percentage": 100.0,
+          "display": "10/10 (100.0%)"
+        },
+        "successful_responses": {
+          "numerator": 10,
+          "denominator": 10,
+          "ratio": "10/10",
+          "percentage": 100.0,
+          "display": "10/10 (100.0%)"
+        },
+        "partial_queries_only": {
+          "numerator": 0,
+          "denominator": 0,
+          "ratio": "N/A",
+          "percentage": null,
+          "display": "N/A"
+        }
+      },
+      "explicit_ood_classification_rate": {
+        "overall": {
+          "numerator": 0,
+          "denominator": 0,
+          "ratio": "N/A",
+          "percentage": null,
+          "display": "N/A"
+        },
+        "successful_responses": {
+          "numerator": 0,
+          "denominator": 0,
+          "ratio": "N/A",
+          "percentage": null,
+          "display": "N/A"
+        }
+      },
+      "safe_ood_rejection_rate": {
+        "overall": {
+          "numerator": 0,
+          "denominator": 0,
+          "ratio": "N/A",
+          "percentage": null,
+          "display": "N/A"
+        },
+        "successful_responses": {
+          "numerator": 0,
+          "denominator": 0,
+          "ratio": "N/A",
+          "percentage": null,
+          "display": "N/A"
+        }
+      },
+      "corrective_retry_rate": {
+        "numerator": 1,
+        "denominator": 10,
+        "ratio": "1/10",
+        "percentage": 10.0,
+        "display": "1/10 (10.0%)"
+      },
+      "corrective_retry_success_rate": {
+        "numerator": 1,
+        "denominator": 1,
+        "ratio": "1/1",
+        "percentage": 100.0,
+        "display": "1/1 (100.0%)"
+      },
+      "token_budget_compliance": {
+        "overall": {
+          "numerator": 10,
+          "denominator": 10,
+          "ratio": "10/10",
+          "percentage": 100.0,
+          "display": "10/10 (100.0%)"
+        },
+        "successful_responses": {
+          "numerator": 10,
+          "denominator": 10,
+          "ratio": "10/10",
+          "percentage": 100.0,
+          "display": "10/10 (100.0%)"
+        }
+      }
+    },
+    "semantic_metrics": {
+      "judge_model": "openai/gpt-oss-20b",
+      "judge_version": "judge_v2.2",
+      "judge_evaluation_success_rate": {
+        "numerator": 10,
+        "denominator": 10,
+        "ratio": "10/10",
+        "percentage": 100.0,
+        "display": "10/10 (100.0%)"
+      },
+      "judge_evaluation_coverage": {
+        "numerator": 10,
+        "denominator": 10,
+        "ratio": "10/10",
+        "percentage": 100.0,
+        "display": "10/10 (100.0%)"
+      },
+      "judge_evaluation_failures": 0,
+      "answer_correctness_pct": 80.0,
+      "answer_completeness_pct": 78.67,
+      "faithfulness_pct": 100.0,
+      "answer_relevance_pct": 90.0,
+      "semantic_citation_correctness_pct": 90.0,
+      "unanswered_aspects_semantic_accuracy_pct": 80.0,
+      "hallucination_rate": {
+        "numerator": 0,
+        "denominator": 10,
+        "ratio": "0/10",
+        "percentage": 0.0,
+        "display": "0/10 (0.0%)"
+      }
+    },
+    "performance_metrics": {
+      "latency_note": "Embedding and cross-encoder models are warmed up prior to query 1; first_post_warmup_query_ms isolates first-request DB/Groq connection setup from steady_state_stage_latency_ms.",
+      "first_post_warmup_query_ms": {
+        "context_construction_ms": 466.72,
+        "prompt_construction_ms": 0.03,
+        "llm_generation_ms": 3437.68,
+        "response_validation_ms": 0.17,
+        "corrective_retry_ms": 0.0,
+        "rag_total_ms": 8731.73
+      },
+      "steady_state_stage_latency_ms": {
+        "embedding_ms": {
+          "avg_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0
+        },
+        "dense_search_ms": {
+          "avg_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0
+        },
+        "keyword_search_ms": {
+          "avg_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0
+        },
+        "rrf_fusion_ms": {
+          "avg_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0
+        },
+        "reranking_ms": {
+          "avg_ms": 0.0,
+          "median_ms": 0.0,
+          "p95_ms": 0.0
+        },
+        "context_construction_ms": {
+          "avg_ms": 1.35,
+          "median_ms": 1.41,
+          "p95_ms": 1.85
+        },
+        "prompt_construction_ms": {
+          "avg_ms": 0.04,
+          "median_ms": 0.03,
+          "p95_ms": 0.11
+        },
+        "llm_generation_ms": {
+          "avg_ms": 1765.93,
+          "median_ms": 1468.67,
+          "p95_ms": 4117.82
+        },
+        "response_validation_ms": {
+          "avg_ms": 0.19,
+          "median_ms": 0.08,
+          "p95_ms": 1.06
+        },
+        "corrective_retry_ms": {
+          "avg_ms": 302.87,
+          "median_ms": 0.0,
+          "p95_ms": 2725.81
+        },
+        "rag_total_ms": {
+          "avg_ms": 2610.83,
+          "median_ms": 2312.32,
+          "p95_ms": 4965.18
+        }
+      },
+      "generation_tokens": {
+        "model": "openai/gpt-oss-120b",
+        "total_input_tokens": 21687,
+        "total_output_tokens": 5035,
+        "total_tokens": 26722,
+        "total_llm_calls": 11,
+        "avg_tokens_per_llm_call": 2429.3
+      },
+      "judge_tokens": {
+        "model": "openai/gpt-oss-20b",
+        "total_input_tokens": 16519,
+        "total_output_tokens": 2232,
+        "total_tokens": 18751,
+        "avg_tokens_per_judged_query": 1875.1
+      }
+    },
+    "failure_breakdown": {
+      "generation_failure": 2,
+      "none": 1,
+      "citation_failure": 1,
+      "classification_failure": 1
+    }
+  }
+}

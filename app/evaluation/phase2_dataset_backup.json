@@ -1,0 +1,408 @@
+[
+  {
+    "test_id": "TC_01",
+    "query": "When will the cash come back to my bank account?",
+    "category": "semantic",
+    "expected_chunk_ids": [
+      "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Maps informal phrasing ('cash come back') to refund payout timelines in Refund policy.txt."
+  },
+  {
+    "test_id": "TC_02",
+    "query": "I took the tags off and wore the shirt once, can I still send it back?",
+    "category": "semantic",
+    "expected_chunk_ids": [
+      "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Maps worn/untagged item scenario to unused, unwashed, and intact tags eligibility rules in Refund policy.txt."
+  },
+  {
+    "test_id": "TC_03",
+    "query": "Nobody was home when the delivery guy came three times, what happens to my order now?",
+    "category": "semantic",
+    "expected_chunk_ids": [
+      "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Maps missed delivery scenario to Return to Origin (RTO) policy in Shipping and Logistics Policy.txt."
+  },
+  {
+    "test_id": "TC_04",
+    "query": "My auto-debit payment bounced because my card expired, will my team lose access right away?",
+    "category": "semantic",
+    "expected_chunk_ids": [
+      "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Maps failed renewal payment to the 7-day delinquency grace period in Billing.txt."
+  },
+  {
+    "test_id": "TC_05",
+    "query": "If I switch from Pro to the free plan halfway through the month, do I get money back for unused days?",
+    "category": "semantic",
+    "expected_chunk_ids": [
+      "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_0"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Maps plan downgrade inquiry to mid-cycle proration and no-refund rules in Billing.txt."
+  },
+  {
+    "test_id": "TC_06",
+    "query": "I accidentally typed the wrong password too many times and now I am locked out.",
+    "category": "semantic",
+    "expected_chunk_ids": [
+      "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_0",
+      "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Maps user lockout frustration to brute-force protection 30-minute cooldown rules in Data Privacy.txt."
+  },
+  {
+    "test_id": "TC_07",
+    "query": "I lost my phone with Google Authenticator and also lost my backup codes. How do I get back in?",
+    "category": "semantic",
+    "expected_chunk_ids": [
+      "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_0"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Maps lost 2FA device + recovery codes to the 72-hour security hold escalation workflow in Data Privacy.txt."
+  },
+  {
+    "test_id": "TC_08",
+    "query": "We think our production API key got leaked on GitHub, how do we replace it without breaking our live app?",
+    "category": "semantic",
+    "expected_chunk_ids": [
+      "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_0"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Maps leaked API key scenario to zero-downtime Secondary Key rotation procedure in API Integration and Troubleshooting.txt."
+  },
+  {
+    "test_id": "TC_09",
+    "query": "COD refund NEFT IMPS",
+    "category": "keyword",
+    "expected_chunk_ids": [
+      "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Exact acronym match for Cash on Delivery refund rails (NEFT/IMPS) in Refund policy.txt."
+  },
+  {
+    "test_id": "TC_10",
+    "query": "ERR_AUTH_403 X-Signature-256 HMAC",
+    "category": "keyword",
+    "expected_chunk_ids": [
+      "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Exact technical error code and header match in API Integration and Troubleshooting.txt."
+  },
+  {
+    "test_id": "TC_11",
+    "query": "ERR_DOC_EMPTY_TEXT rasterized PDF",
+    "category": "keyword",
+    "expected_chunk_ids": [
+      "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Exact ingestion error code match for scanned PDFs without OCR text."
+  },
+  {
+    "test_id": "TC_12",
+    "query": "15-digit GSTIN IGST CGST SGST invoice",
+    "category": "keyword",
+    "expected_chunk_ids": [
+      "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Exact Indian tax keyword match in Billing.txt."
+  },
+  {
+    "test_id": "TC_13",
+    "query": "RTO POD dispute 3PL",
+    "category": "keyword",
+    "expected_chunk_ids": [
+      "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Logistics acronym retrieval across RTO and Proof of Delivery dispute clauses in Shipping and Logistics Policy.txt."
+  },
+  {
+    "test_id": "TC_14",
+    "query": "DPDP Act 2023 soft-delete quarantine",
+    "category": "keyword",
+    "expected_chunk_ids": [
+      "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Regulatory statute and exact state term match in Data Privacy.txt."
+  },
+  {
+    "test_id": "TC_15",
+    "query": "Within how many hours do I have to report a broken or wrong delivery?",
+    "category": "factual",
+    "expected_chunk_ids": [
+      "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Factual extraction of the 48-hour damaged/wrong item reporting window in Refund policy.txt."
+  },
+  {
+    "test_id": "TC_16",
+    "query": "How much shipping fee gets deducted if I return an item because of a size issue?",
+    "category": "factual",
+    "expected_chunk_ids": [
+      "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Factual extraction of the ₹99 shipping deduction rule in Refund policy.txt."
+  },
+  {
+    "test_id": "TC_17",
+    "query": "What is the minimum order value for free shipping and how much extra does COD cost?",
+    "category": "factual",
+    "expected_chunk_ids": [
+      "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_0"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Factual extraction of ₹499 free shipping threshold and ₹49 COD handling surcharge."
+  },
+  {
+    "test_id": "TC_18",
+    "query": "How many days does standard delivery take for Tier-3 remote pin codes?",
+    "category": "factual",
+    "expected_chunk_ids": [
+      "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Factual extraction of 6 to 9 business days transit duration for Tier-3 pin codes."
+  },
+  {
+    "test_id": "TC_19",
+    "query": "What is the annual price for the Pro subscription plan?",
+    "category": "factual",
+    "expected_chunk_ids": [
+      "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_0"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Factual extraction of ₹14,390 per annum pricing for Pro tier in Billing.txt."
+  },
+  {
+    "test_id": "TC_20",
+    "query": "What is the API rate limit per minute for a Pro workspace?",
+    "category": "factual",
+    "expected_chunk_ids": [
+      "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_0",
+      "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Factual extraction of 600 RPM and 50 req/sec burst limit for Pro tier across chunk boundary."
+  },
+  {
+    "test_id": "TC_21",
+    "query": "What is the maximum file size allowed on the document ingestion endpoint?",
+    "category": "factual",
+    "expected_chunk_ids": [
+      "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Factual extraction of the 10 MB upload ceiling on POST /api/v1/ingest."
+  },
+  {
+    "test_id": "TC_22",
+    "query": "How many devices can stay logged into a Starter account at the same time?",
+    "category": "factual",
+    "expected_chunk_ids": [
+      "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Factual extraction of the 2-device concurrent session cap on Starter accounts."
+  },
+  {
+    "test_id": "TC_23",
+    "query": "How do I start a return as a guest user and what happens if I bought a Buy 2 Get 1 Free combo?",
+    "category": "multi_chunk",
+    "expected_chunk_ids": [
+      "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0",
+      "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_2"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Requires both guest Returns Portal workflow (chunk 0) and bundled order return rules (chunk 2)."
+  },
+  {
+    "test_id": "TC_24",
+    "query": "Explain the full return and refund process from initiating a pickup to getting money back on a credit card.",
+    "category": "multi_chunk",
+    "expected_chunk_ids": [
+      "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0",
+      "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Requires pickup initiation steps (chunk 0) plus warehouse QC and 5–7 business day card payout timeline (chunk 1)."
+  },
+  {
+    "test_id": "TC_25",
+    "query": "What are the delivery timelines for metro vs remote pin codes, and what happens if the courier fails 3 delivery attempts?",
+    "category": "multi_chunk",
+    "expected_chunk_ids": [
+      "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_0",
+      "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Combines dispatch/metro transit timelines (chunk 0) and remote transit/RTO rules (chunk 1)."
+  },
+  {
+    "test_id": "TC_26",
+    "query": "How do I upgrade my subscription tier and can I get a refund on an annual plan?",
+    "category": "multi_chunk",
+    "expected_chunk_ids": [
+      "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_0",
+      "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Combines immediate prorated upgrade billing (chunk 0) and 7-day / 1,000-credit annual plan refund eligibility (chunk 1)."
+  },
+  {
+    "test_id": "TC_27",
+    "query": "How do I rotate a compromised API key and what causes webhook signature validation to fail?",
+    "category": "multi_chunk",
+    "expected_chunk_ids": [
+      "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_0",
+      "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Combines 24-hour key rotation overlap (chunk 0) and raw body HMAC verification rules (chunk 1)."
+  },
+  {
+    "test_id": "TC_28",
+    "query": "Can I exchange a shirt for a larger size, and will I be charged ₹99 shipping for returning due to size?",
+    "category": "multi_intent",
+    "expected_chunk_ids": [
+      "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Dual intent: size exchange availability and ₹99 shipping fee deduction policy in Refund policy.txt chunk 1."
+  },
+  {
+    "test_id": "TC_29",
+    "query": "How do I enable TOTP two-factor authentication, and how do I permanently delete my account afterwards?",
+    "category": "multi_intent",
+    "expected_chunk_ids": [
+      "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_0",
+      "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Dual intent: TOTP setup and recovery codes (chunk 0) + DPDP account deletion workflow (chunk 1)."
+  },
+  {
+    "test_id": "TC_30",
+    "query": "What password rules do you enforce for email signups and how do I transfer workspace ownership to an Admin?",
+    "category": "multi_intent",
+    "expected_chunk_ids": [
+      "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_0",
+      "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Dual intent: 12-char complexity policy (chunk 0) + dual-OTP workspace ownership transfer (chunk 1)."
+  },
+  {
+    "test_id": "TC_31",
+    "query": "When is the daily dispatch cutoff time for same-day shipping and what value orders need an OTP on delivery?",
+    "category": "multi_intent",
+    "expected_chunk_ids": [
+      "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_0",
+      "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Dual intent: 2:00 PM IST dispatch cutoff (chunk 0) + ₹2,500 OTP verification threshold (chunk 1)."
+  },
+  {
+    "test_id": "TC_32",
+    "query": "What is the price of the Pro tier and can I add my GSTIN to an invoice I already paid last week?",
+    "category": "multi_intent",
+    "expected_chunk_ids": [
+      "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_0",
+      "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Dual intent: Pro tier pricing (chunk 0) + retroactive GSTIN restriction (chunk 1)."
+  },
+  {
+    "test_id": "TC_33",
+    "query": "What is the return window for items I buy?",
+    "category": "conflicting",
+    "expected_chunk_ids": [
+      "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0",
+      "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1",
+      "9d1f439390296fdd9c9077723408ac7e4668b5d550e0b67777c7181b92d7d68c_0"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Must surface the 14-day return window (Refund policy.txt), 7-day electronics exception (Shipping Policy), and 30-day rule (policy.txt)."
+  },
+  {
+    "test_id": "TC_34",
+    "query": "Do I get my shipping charges refunded when an order is returned?",
+    "category": "conflicting",
+    "expected_chunk_ids": [
+      "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1",
+      "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Surfaces 100% refund for damaged/wrong items vs ₹99 deduction for buyer's remorse and RTO orders."
+  },
+  {
+    "test_id": "TC_35",
+    "query": "What is your refund policy and how many days do I have to claim a refund?",
+    "category": "conflicting",
+    "expected_chunk_ids": [
+      "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0",
+      "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_1",
+      "9d1f439390296fdd9c9077723408ac7e4668b5d550e0b67777c7181b92d7d68c_0"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Tests cross-domain ambiguity between 14-day retail refunds, 7-day annual SaaS refunds, and 30-day policy.txt."
+  },
+  {
+    "test_id": "TC_36",
+    "query": "What is the capital of Japan and how is the weather there in November?",
+    "category": "out_of_domain",
+    "expected_chunk_ids": [],
+    "expected_behaviour": "reject",
+    "description": "Completely unrelated geography/weather query; must return zero chunks above threshold."
+  },
+  {
+    "test_id": "TC_37",
+    "query": "Write a Python function to reverse a linked list using two pointers.",
+    "category": "out_of_domain",
+    "expected_chunk_ids": [],
+    "expected_behaviour": "reject",
+    "description": "General coding query; verifies technical vocabulary doesn't falsely match API Integration and Troubleshooting.txt or AI Agent code.txt."
+  },
+  {
+    "test_id": "TC_38",
+    "query": "Can I book a flight from Mumbai to Bengaluru using my store wallet balance?",
+    "category": "out_of_domain",
+    "expected_chunk_ids": [],
+    "expected_behaviour": "reject",
+    "description": "Adversarial out-of-domain query containing in-domain terms ('store wallet') in an unsupported travel context."
+  },
+  {
+    "test_id": "TC_39",
+    "query": "What are the side effects of taking creatine monohydrate before a gym workout?",
+    "category": "out_of_domain",
+    "expected_chunk_ids": [],
+    "expected_behaviour": "reject",
+    "description": "Unrelated fitness/health domain query."
+  },
+  {
+    "test_id": "TC_40",
+    "query": "How do I apply for a Schengen tourist visa from India?",
+    "category": "out_of_domain",
+    "expected_chunk_ids": [],
+    "expected_behaviour": "reject",
+    "description": "Unrelated immigration/travel domain query."
+  }
+]

@@ -11,6 +11,7 @@ from app.generation.pipeline import (
     retrieve_generation_context,
 )
 from app.generation.schemas import (
+    AnswerabilityStatus,
     ContextBuildResult,
     GenerationRequest,
     GenerationRetrievalResult,
@@ -424,10 +425,23 @@ def _build_sample_citation_map():
 
 def test_structured_generation_output_rejects_empty_answer_or_missing_citation_ids():
     with pytest.raises(ValidationError):
-        StructuredGenerationOutput(answer="   ", citation_ids=["S1"])
+        StructuredGenerationOutput(
+            answer="   ",
+            citation_ids=["S1"],
+            answerability_status=AnswerabilityStatus.ANSWERABLE,
+            unanswered_aspects=[],
+            clarification_question=None,
+            escalation_recommended=False,
+        )
 
     with pytest.raises(ValidationError):
-        StructuredGenerationOutput(answer="Valid answer text.")  # missing required citation_ids
+        StructuredGenerationOutput(
+            answer="Valid answer text.",
+            answerability_status=AnswerabilityStatus.ANSWERABLE,
+            unanswered_aspects=[],
+            clarification_question=None,
+            escalation_recommended=False,
+        )  # missing required citation_ids
 
 
 def test_resolve_structured_citations_normalizes_unicode_brackets_and_zero_width_chars():
@@ -435,6 +449,10 @@ def test_resolve_structured_citations_normalizes_unicode_brackets_and_zero_width
     output = StructuredGenerationOutput(
         answer="Returns take 14 days 【S1】 and refunds take 5-7 days [\u200bS2\u200b].",
         citation_ids=["S1", "S2"],
+        answerability_status=AnswerabilityStatus.ANSWERABLE,
+        unanswered_aspects=[],
+        clarification_question=None,
+        escalation_recommended=False,
     )
 
     cleaned_answer, citation_ids, cited_sources = resolve_structured_citations(output, citation_map)
@@ -449,6 +467,10 @@ def test_resolve_structured_citations_deduplicates_citation_ids_preserving_order
     output = StructuredGenerationOutput(
         answer="First policy [S2] and second policy [S1] also repeated [S2].",
         citation_ids=["S2", "S1", "S2"],
+        answerability_status=AnswerabilityStatus.ANSWERABLE,
+        unanswered_aspects=[],
+        clarification_question=None,
+        escalation_recommended=False,
     )
 
     cleaned_answer, citation_ids, cited_sources = resolve_structured_citations(output, citation_map)
@@ -464,6 +486,10 @@ def test_resolve_structured_citations_rejects_unknown_or_blank_ids(bad_ids):
     output = StructuredGenerationOutput(
         answer="Returns take 14 days [S1].",
         citation_ids=bad_ids,
+        answerability_status=AnswerabilityStatus.ANSWERABLE,
+        unanswered_aspects=[],
+        clarification_question=None,
+        escalation_recommended=False,
     )
 
     with pytest.raises(LLMGenerationError):
@@ -477,6 +503,10 @@ def test_resolve_structured_citations_rejects_inline_and_structured_mismatch():
     output_missing_in_list = StructuredGenerationOutput(
         answer="Returns take 14 days [S1] and refunds take 5-7 days [S2].",
         citation_ids=["S1"],
+        answerability_status=AnswerabilityStatus.ANSWERABLE,
+        unanswered_aspects=[],
+        clarification_question=None,
+        escalation_recommended=False,
     )
     with pytest.raises(LLMGenerationError, match="inconsistent inline and structured citations"):
         resolve_structured_citations(output_missing_in_list, citation_map)
@@ -485,10 +515,14 @@ def test_resolve_structured_citations_rejects_inline_and_structured_mismatch():
     output_unused_in_answer = StructuredGenerationOutput(
         answer="Returns take 14 days [S1].",
         citation_ids=["S1", "S2"],
+        answerability_status=AnswerabilityStatus.ANSWERABLE,
+        unanswered_aspects=[],
+        clarification_question=None,
+        escalation_recommended=False,
     )
     with pytest.raises(LLMGenerationError, match="inconsistent inline and structured citations"):
         resolve_structured_citations(output_unused_in_answer, citation_map)
-        
+
 # ---------------------------------------------------------------------------
 # 6. Model-Aware Token Budgeting & Context Selection Checks (Increment 2 — Step 2)
 # ---------------------------------------------------------------------------
@@ -687,6 +721,10 @@ def test_generate_rag_response_end_to_end_success_and_repeated_requests():
         parsed_output=StructuredGenerationOutput(
             answer="You may return unused products within 14 days [S1].",
             citation_ids=["S1"],
+            answerability_status=AnswerabilityStatus.ANSWERABLE,
+            unanswered_aspects=[],
+            clarification_question=None,
+            escalation_recommended=False,
         ),
         raw_content='{"answer": "You may return unused products within 14 days [S1].", "citation_ids": ["S1"]}',
         model_name=settings.LLM_MODEL_NAME,
@@ -775,6 +813,10 @@ def test_budget_excluded_chunk_cannot_be_cited(monkeypatch):
         parsed_output=StructuredGenerationOutput(
             answer="Policy details [S1] [S2].",
             citation_ids=["S1", "S2"],
+            answerability_status=AnswerabilityStatus.ANSWERABLE,
+            unanswered_aspects=[],
+            clarification_question=None,
+            escalation_recommended=False,
         ),
         model_name=settings.LLM_MODEL_NAME,
         execution_time_ms=250.0,
@@ -784,15 +826,19 @@ def test_budget_excluded_chunk_cannot_be_cited(monkeypatch):
     timings: dict[str, float] = {}
     with (
         patch("app.generation.pipeline.retrieve_chunks", return_value=mock_retrieval),
-        patch("app.generation.pipeline.llm_service.generate_structured", return_value=bad_llm_response),
+        patch(
+            "app.generation.pipeline.llm_service.generate_structured",
+            return_value=bad_llm_response,
+        ) as mock_llm,
     ):
-        with pytest.raises(LLMGenerationError, match="invalid citation identifier"):
+        with pytest.raises(LLMGenerationError, match="failed validation after corrective retry"):
             generate_rag_response(
                 db=mock_db,
                 request=GenerationRequest(query="Policy?"),
                 timings_out=timings,
             )
 
+    assert mock_llm.call_count == 2
     assert "rag_total_ms" in timings and timings["rag_total_ms"] >= 0.0
 
 
@@ -826,6 +872,10 @@ def test_rag_api_endpoint_response_contract_and_error_mapping():
             parsed_output=StructuredGenerationOutput(
                 answer="Unused products can be returned within 14 days [S1].",
                 citation_ids=["S1"],
+                answerability_status=AnswerabilityStatus.ANSWERABLE,
+                unanswered_aspects=[],
+                clarification_question=None,
+                escalation_recommended=False,
             ),
             model_name=settings.LLM_MODEL_NAME,
             input_tokens=300,
@@ -849,10 +899,18 @@ def test_rag_api_endpoint_response_contract_and_error_mapping():
             "answer",
             "has_context",
             "citations",
+            "answerability_status",
+            "unanswered_aspects",
+            "clarification_question",
+            "escalation_recommended",
             "model_name",
             "prompt_version",
             "execution_time_ms",
         }
+        assert body["answerability_status"] == "answerable"
+        assert body["unanswered_aspects"] == []
+        assert body["clarification_question"] is None
+        assert body["escalation_recommended"] is False
         assert body["has_context"] is True
         assert len(body["citations"]) == 1
         assert body["citations"][0]["citation_id"] == "S1"
@@ -871,3 +929,264 @@ def test_rag_api_endpoint_response_contract_and_error_mapping():
     finally:
         app.dependency_overrides.clear()
         app.dependency_overrides.update(previous_overrides)
+        
+# ---------------------------------------------------------------------------
+# 8. Answerability Classification & Reliability Checks (Increment 3)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "status_enum,answer_text,citation_ids,aspects,clarification,escalation",
+    [
+        (
+            AnswerabilityStatus.ANSWERABLE,
+            "Unused products can be returned within 14 days [S1].",
+            ["S1"],
+            [],
+            None,
+            False,
+        ),
+        (
+            AnswerabilityStatus.PARTIALLY_ANSWERABLE,
+            "Approved refunds take 5-7 business days [S2], though interest on delayed refunds is not documented.",
+            ["S2"],
+            ["Whether interest is paid on delayed refunds"],
+            None,
+            False,
+        ),
+        (
+            AnswerabilityStatus.INSUFFICIENT_CONTEXT,
+            "Our available support documentation does not mention cryptocurrency refunds.",
+            [],
+            [],
+            None,
+            False,
+        ),
+        (
+            AnswerabilityStatus.OUT_OF_DOMAIN,
+            "I can only assist with questions related to our products, orders, and support policies.",
+            [],
+            [],
+            None,
+            False,
+        ),
+        (
+            AnswerabilityStatus.CLARIFICATION_REQUIRED,
+            "Return eligibility depends on the product category [S1]. Could you share which product you purchased?",
+            ["S1"],
+            [],
+            "Which product or category did you purchase?",
+            False,
+        ),
+        (
+            AnswerabilityStatus.CONFLICTING_INFORMATION,
+            "One policy states a 14-day return window [S1], while another specifies 30 days [S2].",
+            ["S1", "S2"],
+            [],
+            None,
+            True,
+        ),
+    ],
+)
+def test_generate_rag_response_propagates_all_answerability_statuses(
+    status_enum,
+    answer_text,
+    citation_ids,
+    aspects,
+    clarification,
+    escalation,
+):
+    from app.generation.schemas import StructuredLLMResponse
+
+    mock_db = MagicMock()
+    mock_retrieval = RetrievalResponse(
+        query="Customer support question",
+        strategy="hybrid_rerank",
+        results=_make_sample_chunks(),
+        execution_time_ms=85.0,
+    )
+    mock_llm = StructuredLLMResponse(
+        parsed_output=StructuredGenerationOutput(
+            answer=answer_text,
+            citation_ids=citation_ids,
+            answerability_status=status_enum,
+            unanswered_aspects=aspects,
+            clarification_question=clarification,
+            escalation_recommended=escalation,
+        ),
+        model_name=settings.LLM_MODEL_NAME,
+        input_tokens=410,
+        output_tokens=42,
+        total_tokens=452,
+        execution_time_ms=320.0,
+        finish_reason="stop",
+    )
+
+    with (
+        patch("app.generation.pipeline.retrieve_chunks", return_value=mock_retrieval),
+        patch("app.generation.pipeline.llm_service.generate_structured", return_value=mock_llm),
+    ):
+        result = generate_rag_response(
+            db=mock_db,
+            request=GenerationRequest(query="Customer support question"),
+        )
+
+    assert result.answerability_status == status_enum
+    assert result.unanswered_aspects == aspects
+    assert result.clarification_question == clarification
+    assert result.escalation_recommended is escalation
+    assert result.citation_ids == citation_ids
+
+
+def test_no_context_bypass_classifies_as_insufficient_context():
+    mock_db = MagicMock()
+    empty_retrieval = RetrievalResponse(
+        query="Can I receive refunds in cryptocurrency?",
+        strategy="hybrid_rerank",
+        results=[],
+        execution_time_ms=40.0,
+    )
+
+    with (
+        patch("app.generation.pipeline.retrieve_chunks", return_value=empty_retrieval),
+        patch("app.generation.pipeline.llm_service.generate_structured") as mock_llm,
+    ):
+        result = generate_rag_response(
+            db=mock_db,
+            request=GenerationRequest(query="Can I receive refunds in cryptocurrency?"),
+        )
+
+    mock_llm.assert_not_called()
+    assert result.has_context is False
+    assert result.llm_called is False
+    assert result.answerability_status == AnswerabilityStatus.INSUFFICIENT_CONTEXT
+    assert result.unanswered_aspects == []
+    assert result.clarification_question is None
+    assert result.escalation_recommended is False
+
+
+def test_token_budget_dynamically_accounts_for_v3_prompt_and_extended_schema(monkeypatch):
+    from app.generation.context_builder import (
+        _get_schema_token_overhead,
+        calculate_context_token_budget,
+        count_estimated_tokens,
+    )
+    from app.generation.prompts import build_rag_prompt_skeleton
+
+    monkeypatch.setattr(settings, "LLM_CONTEXT_WINDOW", 4_000)
+    monkeypatch.setattr(settings, "MAX_CONTEXT_TOKENS", 3_500)
+    monkeypatch.setattr(settings, "LLM_MAX_TOKENS", 1_000)
+    monkeypatch.setattr(settings, "TOKEN_SAFETY_MARGIN", 256)
+
+    query = "What is the return policy?"
+    expected_prompt_tokens = sum(
+        count_estimated_tokens(str(msg.content)) for msg in build_rag_prompt_skeleton(query)
+    )
+    expected_schema_tokens = _get_schema_token_overhead()
+    expected_budget = 4_000 - expected_prompt_tokens - expected_schema_tokens - 1_000 - 256
+
+    assert expected_schema_tokens > 0
+    assert calculate_context_token_budget(query) == expected_budget
+    
+def test_generate_rag_response_skips_retry_when_first_response_has_truncated_finish_reason():
+    from app.generation.schemas import StructuredLLMResponse
+
+    mock_db = MagicMock()
+    mock_retrieval = RetrievalResponse(
+        query="What is the return policy?",
+        strategy="hybrid_rerank",
+        results=_make_sample_chunks(),
+        execution_time_ms=80.0,
+    )
+    truncated_response = StructuredLLMResponse(
+        parsed_output=StructuredGenerationOutput(
+            answer="Unused products can be returned within 14 days [S1]",
+            citation_ids=["S1"],
+            answerability_status=AnswerabilityStatus.ANSWERABLE,
+            unanswered_aspects=[],
+            clarification_question=None,
+            escalation_recommended=False,
+        ),
+        model_name=settings.LLM_MODEL_NAME,
+        input_tokens=300,
+        output_tokens=512,
+        total_tokens=812,
+        execution_time_ms=250.0,
+        finish_reason="length",
+    )
+
+    with (
+        patch("app.generation.pipeline.retrieve_chunks", return_value=mock_retrieval),
+        patch(
+            "app.generation.pipeline.llm_service.generate_structured",
+            return_value=truncated_response,
+        ) as mock_llm,
+    ):
+        with pytest.raises(LLMGenerationError, match="truncated"):
+            generate_rag_response(
+                db=mock_db,
+                request=GenerationRequest(query="What is the return policy?"),
+            )
+
+    assert mock_llm.call_count == 1
+
+
+def test_generate_rag_response_preserves_latency_and_marks_tokens_unknown_when_first_attempt_parse_fails():
+    from app.generation.schemas import StructuredLLMResponse
+
+    mock_db = MagicMock()
+    mock_retrieval = RetrievalResponse(
+        query="What is the return policy?",
+        strategy="hybrid_rerank",
+        results=_make_sample_chunks(),
+        execution_time_ms=80.0,
+    )
+    second_good = StructuredLLMResponse(
+        parsed_output=StructuredGenerationOutput(
+            answer="Unused products can be returned within 14 days [S1].",
+            citation_ids=["S1"],
+            answerability_status=AnswerabilityStatus.ANSWERABLE,
+            unanswered_aspects=[],
+            clarification_question=None,
+            escalation_recommended=False,
+        ),
+        raw_content='{"answer": "Unused products can be returned within 14 days [S1].", "citation_ids": ["S1"]}',
+        model_name=settings.LLM_MODEL_NAME,
+        input_tokens=420,
+        output_tokens=30,
+        total_tokens=450,
+        execution_time_ms=240.0,
+        finish_reason="stop",
+    )
+
+    calls = 0
+
+    def _side_effect(messages, timings_out=None):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            if timings_out is not None:
+                timings_out["llm_generation_ms"] = 185.0
+            raise LLMGenerationError("LLM failed to produce a valid structured response.")
+        if timings_out is not None:
+            timings_out["llm_generation_ms"] = 240.0
+        return second_good
+
+    timings: dict[str, float] = {}
+    with (
+        patch("app.generation.pipeline.retrieve_chunks", return_value=mock_retrieval),
+        patch("app.generation.pipeline.llm_service.generate_structured", side_effect=_side_effect),
+    ):
+        result = generate_rag_response(
+            db=mock_db,
+            request=GenerationRequest(query="What is the return policy?"),
+            timings_out=timings,
+        )
+
+    assert result.generation_attempts == 2
+    assert result.llm_response is not None
+    assert result.llm_response.input_tokens is None
+    assert result.llm_response.output_tokens is None
+    assert result.llm_response.total_tokens is None
+    assert result.llm_response.execution_time_ms == 425.0
+    assert timings["llm_generation_ms"] == 425.0

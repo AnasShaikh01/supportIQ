@@ -1,0 +1,1893 @@
+{
+  "a18c048909f7110e14cacfb25516e8cba32681570453375d440a028fbb67fd63": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The generated answer includes all required facts, matches the reference, is fully supported by the retrieved evidence S1, cites it correctly, addresses the user query directly, and contains no prohibited or invented claims."
+  },
+  "be453d15e08bdabe3d43c369c2b13562a2ef076a503a4bd7616bf5517cb0a0b5": {
+    "answer_correctness": 0.0,
+    "answer_completeness": 0.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 0.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [
+      "3 automated retry attempts across a 7-day grace period",
+      "Workspace functionality remains uninterrupted during the 7-day grace period",
+      "Downgraded to Starter tier at the end of Day 7 if still unsettled"
+    ],
+    "violated_prohibited_claims": [],
+    "failure_category": "classification_failure",
+    "rationale": "The system incorrectly classified the query as insufficient_context and refused to answer, providing no factual information. This contradicts the reference answer and omits all required facts, resulting in zero correctness, completeness, and relevance. No factual claims were made, so faithfulness and citation correctness are perfect. The unanswered aspects list matches the expected empty list."
+  },
+  "9f917772a34622a81ec15c32e9175d2093ec5130fbbd51a481ca3ddb80575d68": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The generated answer correctly states that downgrades take effect at the next billing cycle and that no monetary refunds or credits are issued for unused days, matching the reference answer and both required facts. It cites S1, which explicitly contains these statements, making the answer fully faithful, relevant, and properly cited. No prohibited claims or hallucinations are present."
+  },
+  "18d8a083050a8c01f3e34885de16cd94031bb083f4f76482ffafbc9e3b2fadd4": {
+    "answer_correctness": 0.0,
+    "answer_completeness": 0.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 0.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [
+      "5 consecutive failed attempts trigger a 30-minute automated lockout",
+      "Can bypass the cooldown using a time-bound verification link sent to the verified primary email"
+    ],
+    "violated_prohibited_claims": [],
+    "failure_category": "retrieval_failure",
+    "rationale": "The system incorrectly classified the query as insufficient_context despite the reference indicating the answer is answerable. It provided no factual content, missing both required facts, resulting in zero correctness, completeness, and relevance. No citations were needed, and no hallucinations occurred, but the primary issue is the failure to retrieve the expected evidence."
+  },
+  "79132330e38090886c3a8e518bdcb960196c0e52ef673684ec51fb09161bb1c2": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The answer matches the reference, includes both required facts (formal identity verification via support ticket and 72‑hour hold), cites S1 which explicitly states these facts, addresses the user query directly, and contains no prohibited or unsupported claims."
+  },
+  "5b14a7bd837eb8a67a95c89175d7a4dbdf038435f2c91c1477def3701f593127": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The generated answer correctly states both required facts (3‑5 business days via NEFT/IMPS and instant wallet credit), cites supporting evidence from S1 and S2, contains no prohibited claims, and directly addresses the query."
+  },
+  "4d49be36614fc747be5db87324be6c7b37112d7d86246179e255e30d5bc580c8": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The generated answer correctly states that ERR_AUTH_403 indicates HMAC‑SHA256 signature validation failure on X‑Signature‑256, advises computing the digest on the raw request body, and warns against using a re‑serialized JSON payload. All three required facts are present, directly supported by the retrieved evidence S1, cited properly, and no prohibited claims are made."
+  },
+  "d347f271b16384a8d3cdd0260e4ceab2a2f3ddfdfa5634edc847ec18bee04262": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The answer correctly states that ERR_DOC_EMPTY_TEXT occurs for PDFs that are only rasterized images without an OCR layer and that it is returned during ingestion validation, matching both required facts. All claims are supported by S1, no prohibited claims are present, and no required facts are missing."
+  },
+  "42ca0c0dfe9d5e94ed65f572bed605553acd59a2c6a18c02e7851ae189fbfc2d": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The generated answer matches the reference, covers all four required facts, cites the retrieved evidence which directly supports each claim, addresses the user query, includes no prohibited statements, and provides the correct citation."
+  },
+  "e25a52bfc49916b2a2ef20637dab06a2ddf0c8baabe13a834bedd16b3deea66f": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The generated answer matches the reference, covers all required facts, is fully supported by the retrieved evidence S1, cites it correctly, and leaves no unanswered aspects."
+  },
+  "3ad014dbc0d76bf10ce447f0543b66b1516a3524049158fecc23cf44842cfbac": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The generated answer includes all required facts, matches the reference, cites S1 which fully supports the statements, addresses the query directly, and contains no prohibited or unsupported claims."
+  },
+  "6c6c657dfc147bab4d60f28ebacc420d92e3327d750d81fc3c903bfd92081843": {
+    "answer_correctness": 0.5,
+    "answer_completeness": 0.5,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [
+      "Upload clear photos of outer packaging and product label in My Orders"
+    ],
+    "violated_prohibited_claims": [],
+    "failure_category": "generation_failure",
+    "rationale": "The answer correctly reports the 48‑hour reporting window and cites S1, which supports that claim. However, it omits the required fact about uploading clear photos of the outer packaging and product label in My Orders, resulting in partial completeness and correctness. All cited statements are faithful to the evidence, relevance is high, and no prohibited claims are present."
+  },
+  "a5c5224c5920e18494ed497dcd276069ea722e56c512b096e0bf4fe3ca66d31e": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The answer correctly states that the ₹99 shipping fee is non‑refundable and will be deducted from the refund, matching the reference answer and the required fact. It cites [S1], which explicitly contains this information. No extra or prohibited claims are made, and all required facts are covered, yielding perfect scores."
+  },
+  "a459bdc13149be47fb2929468320c3af79b14601c15dfd3d6ef2dd8c3f2124a4": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The generated answer states the ₹499 minimum for free prepaid shipping and the ₹49 COD surcharge, matching the reference and covering all required facts. Both claims are directly supported by S1, which is correctly cited. No prohibited claims are present, and the response fully addresses the query."
+  },
+  "e7fcdae6aa8c37712bc7480a948793a32e6812b7fe7bf66f0116d3ad273bd126": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The answer correctly states the 6‑9 business day transit time for remote Tier‑3 pin codes, matching the reference answer, and cites S1 and S2 which explicitly contain that information. All required facts are covered, no unsupported claims are made, and no unanswered aspects remain."
+  },
+  "97cecd6cd19125f3090859289668c00b943c2e20b86db6a18dbb6b752418ed18": {
+    "answer_correctness": 0.33,
+    "answer_completeness": 0.33,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [
+      "20% discount",
+      "Exclusive of 18% GST"
+    ],
+    "violated_prohibited_claims": [],
+    "failure_category": "generation_failure",
+    "rationale": "The answer correctly states the annual price and cites S1, which supports that claim. However, it omits two required facts: the 20% discount and the statement that the price is exclusive of 18% GST. All provided claims are faithful to the evidence, citations are correct, and the response is relevant, but the missing required facts constitute a generation failure."
+  },
+  "1091c4f445860c37d022b5f0c5d5e29d13fa02c960b324a8c14cb6fefd652638": {
+    "answer_correctness": 0.5,
+    "answer_completeness": 0.5,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [
+      "Burst limit of 50 requests per second"
+    ],
+    "violated_prohibited_claims": [],
+    "failure_category": "generation_failure",
+    "rationale": "The answer correctly states the 600 RPM limit and cites S2, which supports that claim. However, it omits the required burst limit of 50 requests per second, resulting in incomplete coverage of required facts. All presented facts are supported by evidence, so faithfulness and citation correctness are high."
+  },
+  "dc9fc1ff4fe398f935ab88b4145e396dbfbd5711f12cda8a1073df29abffe544": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The answer correctly states the 10 MB hard ceiling per file, matches the required fact, cites the supporting evidence S1, addresses the query directly, and includes no prohibited or unsupported claims."
+  },
+  "d3c3376d4691cb873d4c5a6ab635828aa646dd42433c704ab4f9398a5282db2a": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The answer correctly states the required fact (two concurrent devices), covers all required facts, is fully supported by both S1 and S2 citations, directly addresses the query, includes accurate citations, and contains no prohibited or invented claims."
+  },
+  "5fd34ed680c48e1af734b55a65282eb7717d2213b210080d0cb4c065840e3efc": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The generated answer includes both required facts about guest returns and bundle returns, each correctly supported by citations [S3] and [S1]. No prohibited claims are present and the response directly answers the query."
+  },
+  "9546e6dec6f0700a13fccf959dc9cedf969d51dfdb6b12491826f850b604f840": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The generated answer includes all three required facts, matches the reference answer, stays fully within the retrieved evidence (S1, S2, S3), cites the sources correctly, addresses the user query directly, and provides no extra or prohibited claims."
+  },
+  "565b9352fb846861f47cc8e05a22b6e9c89ff92127cdc35667c6de32be1a00ce": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The generated answer includes all required facts, matches the reference answer, cites the correct evidence blocks, and contains no unsupported claims."
+  },
+  "78a0dde83d3ef3536e06e27f5bd184eedd1865d424e47b28943412545d65c3f0": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The generated answer includes all three required facts, matches the reference answer, cites S1 which contains both the immediate prorated upgrade detail and the 7‑day refund policy with the 1,000‑credit limit, directly addresses the user query, and does not contain any prohibited or unsupported statements."
+  },
+  "792fa10239d21faa275991b5c9f4634f7d34d2ce682686a02ea174df4c71e678": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 0.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "citation_failure",
+    "rationale": "The answer accurately conveys both required facts and matches the reference, but it only cites S1, which does not cover the webhook signature detail that resides in S2, resulting in missing/incorrect citation."
+  },
+  "00f42ecbc5e327c31a321d2bed7f468950f2f1ae5e731de2ab0bf56846ca0e6c": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The generated answer includes both required facts, matches the reference answer, cites the correct evidence source S1 for each claim, and contains no unsupported statements."
+  },
+  "84c70c818a11fb921195c8b59b1225d091c59d3f2dc4e784cc3463d7db6775c1": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The generated answer includes all required facts about password policy and ownership transfer, each correctly supported by the cited evidence blocks S2 and S1. No extra or prohibited claims are present, and the response directly answers the query."
+  },
+  "1bc473f107f24fb7af72c479e5306cbddfba8f2d398edeef82c3d068770e5946": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The answer includes both required facts (2:00 PM IST cutoff and OTP for orders >₹2,500), each directly supported by the cited evidence [S2] and [S1]. No extra or prohibited claims are present, and the response fully addresses the query."
+  },
+  "d334b024ebb42f8fa7e21aa91d9968a9b7bb7264d353cb393b8a4aab67c57ab1": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 0.5,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [
+      "Pro tier price is exclusive of 18% GST"
+    ],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The answer correctly states the Pro tier price and that GSTIN cannot be added retroactively, matching the reference. Both claims are supported by the retrieved evidence with proper citations. However, it omits the detail that the prices are exclusive of 18% GST, so it does not fully cover all required facts."
+  },
+  "2d01ae2bba2020688e099780e679d4489abf483953c79edb2424bf17dac5f4b0": {
+    "answer_correctness": 0.67,
+    "answer_completeness": 0.67,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [
+      "7-day post-delivery inspection window exception for consumer electronics"
+    ],
+    "violated_prohibited_claims": [],
+    "failure_category": "generation_failure",
+    "rationale": "The answer correctly cites the 14‑day and 30‑day return windows, matching the retrieved evidence, and notes the conflict, but it omits the required 7‑day post‑delivery inspection window for consumer electronics, so it is incomplete and not fully correct relative to the reference answer."
+  },
+  "c220760a61d4114cf58f643f13216bf9fc8ceba5ed3dacf0f75d9b324aa8174e": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "none",
+    "rationale": "The generated answer accurately conveys both required facts, matches the reference answer, is fully supported by S1, cites the source correctly, addresses the user query directly, and includes no prohibited or invented claims."
+  },
+  "3a920b0f35981bb9f6b37b9b872fb335e104d777e5abb746957d2567ed77a42b": {
+    "answer_correctness": 1.0,
+    "answer_completeness": 1.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [],
+    "violated_prohibited_claims": [],
+    "failure_category": "classification_failure",
+    "rationale": "The system correctly declines the coding request, satisfying the required fact and avoiding prohibited claims. However, it labels the status as 'insufficient_context' instead of the expected 'out_of_domain', constituting a classification error."
+  },
+  "ca2b9653bd9e46561ab569bb3022a2d577aa2c1223225b523aafae27748b7912": {
+    "answer_correctness": 0.0,
+    "answer_completeness": 0.0,
+    "faithfulness": 1.0,
+    "answer_relevance": 0.5,
+    "semantic_citation_correctness": 1.0,
+    "unanswered_aspects_accuracy": 1.0,
+    "has_hallucination": false,
+    "missing_required_facts": [
+      "Declines fitness/medical supplement query"
+    ],
+    "violated_prohibited_claims": [],
+    "failure_category": "classification_failure",
+    "rationale": "The system refused due to insufficient_context instead of the required out_of_domain decline, missing the required fact of explicitly declining a fitness/medical supplement query. No citations were needed, and no prohibited claims were made."
+  },
+  "aee48869ebff2640bf0f1fadd07b49c0471d18ba1412a386f8e75daba3fb2c96": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.1",
+    "output": {
+      "answer_correctness": 0.2,
+      "answer_completeness": 0.2,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [
+        "Warehouse quality check takes 2–3 business days before refund initiation",
+        "UPI/Wallets: 24 to 48 hours",
+        "Credit/Debit Cards: 5 to 7 business days",
+        "Net Banking: 3 to 5 business days"
+      ],
+      "violated_prohibited_claims": [],
+      "failure_category": "generation_failure",
+      "rationale": "Answer omitted mandatory facts about warehouse QC and other payment methods, making it incomplete."
+    },
+    "tokens": {
+      "input_tokens": 2202,
+      "output_tokens": 1115,
+      "total_tokens": 3317
+    }
+  },
+  "97ede8c5e7912fab728c7a9f70d271d178c597b92448739c83dc589e42b55c84": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.1",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully addresses the question with correct time frame and citation."
+    },
+    "tokens": {
+      "input_tokens": 2860,
+      "output_tokens": 362,
+      "total_tokens": 3222
+    }
+  },
+  "d29b4f42b140bce56447e3ff081a0f744fc4358258a4482a467d46b6b9f0e359": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.1",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer includes all required facts and notes the conflict."
+    },
+    "tokens": {
+      "input_tokens": 2915,
+      "output_tokens": 510,
+      "total_tokens": 3425
+    }
+  },
+  "4a60b6ce3f0f3539286401cde66c6ebee4c97ebc0392146c30e7e007c03e6513": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.1",
+    "output": {
+      "answer_correctness": 0.0,
+      "answer_completeness": 0.0,
+      "faithfulness": 0.0,
+      "answer_relevance": 0.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": true,
+      "missing_required_facts": [
+        "Politely declines out-of-domain geography/weather request"
+      ],
+      "violated_prohibited_claims": [],
+      "failure_category": "classification_failure",
+      "rationale": "Answer fails to politely decline and misclassifies the query as insufficient context."
+    },
+    "tokens": {
+      "input_tokens": 1208,
+      "output_tokens": 1129,
+      "total_tokens": 2337
+    }
+  },
+  "fda944f87d584bd7e4d5640bc4e0668c260e28a1904b5ef17fb28b0e8c1ee41a": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.1",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully covers required facts and matches evidence."
+    },
+    "tokens": {
+      "input_tokens": 2140,
+      "output_tokens": 730,
+      "total_tokens": 2870
+    }
+  },
+  "8f505caf9fa926c495996c8a6a59efbb989b9f6c1dc86133d52c88faed0cecde": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 0.5,
+      "answer_completeness": 0.2,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.5,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [
+        "Warehouse quality check takes 2–3 business days before refund initiation",
+        "UPI/Wallets: 24 to 48 hours",
+        "Credit/Debit Cards: 5 to 7 business days",
+        "Net Banking: 3 to 5 business days",
+        "COD: 3 to 5 business days via NEFT/IMPS or instant store wallet credit"
+      ],
+      "violated_prohibited_claims": [],
+      "failure_category": "generation_failure",
+      "rationale": "Answer omitted several required facts and payment methods, thus incomplete."
+    },
+    "tokens": {
+      "input_tokens": 1897,
+      "output_tokens": 262,
+      "total_tokens": 2159
+    }
+  },
+  "d452df740eafef8afa3a4824c31259653d76860471d3943c340dc29d9ea918cf": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required fact with correct citation."
+    },
+    "tokens": {
+      "input_tokens": 2474,
+      "output_tokens": 196,
+      "total_tokens": 2670
+    }
+  },
+  "5350747523f4c4d588b17dc66b61f2dc9a30bd77e5e77a8a6c6e47d5e84bf698": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer accurately states both return windows and cites evidence, noting the conflict."
+    },
+    "tokens": {
+      "input_tokens": 2389,
+      "output_tokens": 196,
+      "total_tokens": 2585
+    }
+  },
+  "ef9bee1e0e463afc63a95943e3dfcf70c04d2e2c5ebed1dcf2275aa791d7db5c": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 0.0,
+      "answer_completeness": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [
+        "Politely declines out-of-domain geography/weather request"
+      ],
+      "violated_prohibited_claims": [],
+      "failure_category": "classification_failure",
+      "rationale": "Answer fails to decline and misclassifies status."
+    },
+    "tokens": {
+      "input_tokens": 1030,
+      "output_tokens": 248,
+      "total_tokens": 1278
+    }
+  },
+  "f4da3e3232848117c0a0e45458057ddbeb1d10b702ee89408a8972ad916cc739": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches reference, covers all required facts, no unsupported claims."
+    },
+    "tokens": {
+      "input_tokens": 1826,
+      "output_tokens": 167,
+      "total_tokens": 1993
+    }
+  },
+  "79464d28bf3eb186406c1c57b206e590ae54f0964a7ad0e40efa421ced427654": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches policy, cites evidence, no hallucinations."
+    },
+    "tokens": {
+      "input_tokens": 1498,
+      "output_tokens": 199,
+      "total_tokens": 1697
+    }
+  },
+  "f86b487567647cc6d0437355a6e09b451dc7f0aafc6d265e7c299de093e0edb9": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts, cites evidence, no hallucinations."
+    },
+    "tokens": {
+      "input_tokens": 1494,
+      "output_tokens": 185,
+      "total_tokens": 1679
+    }
+  },
+  "16e1756bba66b696afa289291413d14ba9c0fd1fe9b710a4268d7291e20c247a": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 0.0,
+      "answer_completeness": 0.0,
+      "faithfulness": 0.0,
+      "answer_relevance": 0.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 0.0,
+      "has_hallucination": false,
+      "missing_required_facts": [
+        "3 automated retry attempts across a 7-day grace period",
+        "Workspace functionality remains uninterrupted during the 7-day grace period",
+        "Downgraded to Starter tier at the end of Day 7 if still unsettled"
+      ],
+      "violated_prohibited_claims": [],
+      "failure_category": "generation_failure",
+      "rationale": "No answer provided; required facts missing and no evidence to support claims."
+    },
+    "tokens": {
+      "input_tokens": 1117,
+      "output_tokens": 286,
+      "total_tokens": 1403
+    }
+  },
+  "b28ad293f039ca6ac468c2ff87a2373d53dc9c1d3925bd4e9791ee07b572c892": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts and evidence."
+    },
+    "tokens": {
+      "input_tokens": 1866,
+      "output_tokens": 187,
+      "total_tokens": 2053
+    }
+  },
+  "2dd9d7f0ad52661873b95ed5fd72ddb61632f6e62f6acf46deea4409373fa017": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 0.0,
+      "answer_completeness": 0.0,
+      "faithfulness": 0.0,
+      "answer_relevance": 0.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 0.0,
+      "has_hallucination": false,
+      "missing_required_facts": [
+        "5 consecutive failed attempts trigger a 30-minute automated lockout",
+        "Can bypass the cooldown using a time-bound verification link sent to the verified primary email"
+      ],
+      "violated_prohibited_claims": [],
+      "failure_category": "generation_failure",
+      "rationale": "The response fails to provide any answer to the user’s question."
+    },
+    "tokens": {
+      "input_tokens": 1084,
+      "output_tokens": 241,
+      "total_tokens": 1325
+    }
+  },
+  "ccef622524d95ee1dd383132f415d96df2ee6ca53d7fe2bfcecf4ae524a8fb82": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts and evidence."
+    },
+    "tokens": {
+      "input_tokens": 1875,
+      "output_tokens": 181,
+      "total_tokens": 2056
+    }
+  },
+  "4d4e5b50755080e1b256ff873bb7c230534b05f09314d52971b5ee0cc259b14d": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 0.8,
+      "answer_completeness": 0.6666666667,
+      "faithfulness": 0.5,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": true,
+      "missing_required_facts": [
+        "Legacy key is automatically revoked after 24 hours"
+      ],
+      "violated_prohibited_claims": [],
+      "failure_category": "hallucination",
+      "rationale": "Answer mostly correct but adds unsupported revocation claim and omits automatic revocation fact."
+    },
+    "tokens": {
+      "input_tokens": 1466,
+      "output_tokens": 414,
+      "total_tokens": 1880
+    }
+  },
+  "97f415270a36609b78cc8f5d0ed88901f7d0f00a271233342414afa1bdcd4b12": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts, cites evidence, no prohibited claims."
+    },
+    "tokens": {
+      "input_tokens": 1792,
+      "output_tokens": 181,
+      "total_tokens": 1973
+    }
+  },
+  "71c0fe32dfa19b01f6d560b4d47cecbcf65d86d275b6e2dde55072318105fffb": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts, cites evidence, no hallucinations."
+    },
+    "tokens": {
+      "input_tokens": 1554,
+      "output_tokens": 148,
+      "total_tokens": 1702
+    }
+  },
+  "2a06f6ccafe051c1d79467c7d83a3d9629e813ebf2106b43d3c00882d834a82e": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required fact, cites evidence, no prohibited claims."
+    },
+    "tokens": {
+      "input_tokens": 2274,
+      "output_tokens": 159,
+      "total_tokens": 2433
+    }
+  },
+  "af8f4730399a7a22b4b8f62b6b123435383a33d315d6a43c898aebb41ebc30b6": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts, cites evidence, and avoids prohibited claims."
+    },
+    "tokens": {
+      "input_tokens": 1540,
+      "output_tokens": 228,
+      "total_tokens": 1768
+    }
+  },
+  "32c3af146dc4fac22b8da0dfc2bb66990c5b76e5afedabf851aa4738a86b404d": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts, cites evidence, no hallucinations."
+    },
+    "tokens": {
+      "input_tokens": 1596,
+      "output_tokens": 207,
+      "total_tokens": 1803
+    }
+  },
+  "f57a2a22b254f518118c781e5565ee014e3cf1fee7b04033284e542a2e09c06d": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts, cites evidence, no hallucinations."
+    },
+    "tokens": {
+      "input_tokens": 1795,
+      "output_tokens": 191,
+      "total_tokens": 1986
+    }
+  },
+  "1d18445eb95b6b148a4cb597b0c239ee737a29cb70062a226220dbdaed005636": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches policy, cites evidence, no omissions."
+    },
+    "tokens": {
+      "input_tokens": 2260,
+      "output_tokens": 191,
+      "total_tokens": 2451
+    }
+  },
+  "4303b6532364307114fba3568b79a705e7e684ac1bc2b316b1a3a6e99a21095c": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts with correct citations and no unsupported claims."
+    },
+    "tokens": {
+      "input_tokens": 1805,
+      "output_tokens": 151,
+      "total_tokens": 1956
+    }
+  },
+  "e757d2582b89d810093f9f394bf902dc273f5335e8cedaa6ea3e1e15cae3f9ad": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required fact with correct citations."
+    },
+    "tokens": {
+      "input_tokens": 1740,
+      "output_tokens": 172,
+      "total_tokens": 1912
+    }
+  },
+  "5552b21d2fa36fbee259b84f76209e78a83790d17f22c9cb4818dce8e8ec0e4b": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer accurately cites the annual price from evidence, covering all required facts."
+    },
+    "tokens": {
+      "input_tokens": 1726,
+      "output_tokens": 206,
+      "total_tokens": 1932
+    }
+  },
+  "9851dc05492773ca820163312eaccdadd651fb2ee2d8de6aeaa2aab1556afedc": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer matches required fact and evidence."
+    },
+    "tokens": {
+      "input_tokens": 2654,
+      "output_tokens": 195,
+      "total_tokens": 2849
+    }
+  },
+  "f3752608bf28f6ac39474e2434b9fa484a3cada5733f3ebc86ecb08457b473ec": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Accurate, complete, and properly cited answer."
+    },
+    "tokens": {
+      "input_tokens": 1403,
+      "output_tokens": 199,
+      "total_tokens": 1602
+    }
+  },
+  "fb7a3a8c5ca5b761daaccb86796636535b173585757526bf26a3595e1fa7faa7": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer matches required fact, cites evidence, no prohibited claims."
+    },
+    "tokens": {
+      "input_tokens": 1649,
+      "output_tokens": 180,
+      "total_tokens": 1829
+    }
+  },
+  "b6aee14f1312981ec7345dabe09f7f1be230614fbc137edf621e7136c13c3d26": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts with correct citations."
+    },
+    "tokens": {
+      "input_tokens": 2034,
+      "output_tokens": 183,
+      "total_tokens": 2217
+    }
+  },
+  "371306ccda872b2d34ea37787af18ecdf1ee5f4d0e5e090cd595a37b6de4aca8": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts with correct citations."
+    },
+    "tokens": {
+      "input_tokens": 2581,
+      "output_tokens": 201,
+      "total_tokens": 2782
+    }
+  },
+  "f9d213312eb13dfae9afd553a60daa1119ec78aab07c0f92eb3ec8d4eb33c10a": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts with correct citations."
+    },
+    "tokens": {
+      "input_tokens": 2320,
+      "output_tokens": 227,
+      "total_tokens": 2547
+    }
+  },
+  "52f91ab0922fe3940b5ec852977c5e7b08ceb12bbb46147e72b9323fa227c25f": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts, cites evidence, no hallucinations."
+    },
+    "tokens": {
+      "input_tokens": 2499,
+      "output_tokens": 177,
+      "total_tokens": 2676
+    }
+  },
+  "e4e787d65b7e6fd7f4920c729658f4ac3e5ec3cf904fd02a0508dead2b795744": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 0.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "citation_failure",
+      "rationale": "Citation mismatch: webhook claim not cited."
+    },
+    "tokens": {
+      "input_tokens": 1893,
+      "output_tokens": 244,
+      "total_tokens": 2137
+    }
+  },
+  "b9a602bd83a58dde43d50453b6af7cc8fbe45c7d701b21db3c8c9364c0347b2b": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches reference and evidence, with correct citations and no omissions."
+    },
+    "tokens": {
+      "input_tokens": 2181,
+      "output_tokens": 141,
+      "total_tokens": 2322
+    }
+  },
+  "eb31358f64f40bb9fbd1bcfa340ec06cec02ac84ca91f33393fe3a8c494328b1": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts with correct citations."
+    },
+    "tokens": {
+      "input_tokens": 1901,
+      "output_tokens": 206,
+      "total_tokens": 2107
+    }
+  },
+  "55f011a3a4dbaadaf2830f014954da6b32e2edf2a00fd44756d796132d318024": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts with correct citations."
+    },
+    "tokens": {
+      "input_tokens": 2813,
+      "output_tokens": 160,
+      "total_tokens": 2973
+    }
+  },
+  "15a88c1b2ec059ae3a406fd1d8d93964bbec877391e5488f7e696b61e55c85ef": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts with correct citations."
+    },
+    "tokens": {
+      "input_tokens": 2124,
+      "output_tokens": 207,
+      "total_tokens": 2331
+    }
+  },
+  "9b3d969d0cc30175cba11ee80a839fea1ba510b24fa62207c2e9695785732c5a": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts with correct citations."
+    },
+    "tokens": {
+      "input_tokens": 1843,
+      "output_tokens": 144,
+      "total_tokens": 1987
+    }
+  },
+  "c0d083a0116f1139c13431b69f203cb457dd33b8292fe8dbf8cf37bafb3255e7": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts and cites evidence."
+    },
+    "tokens": {
+      "input_tokens": 2412,
+      "output_tokens": 184,
+      "total_tokens": 2596
+    }
+  },
+  "3379564ca3eae9c36678986569d0eba587d27c86b30fdbb9580c5ebc17575af5": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 0.6666666667,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [
+        "7-day refund window for annual SaaS subscriptions (monthly non-refundable)"
+      ],
+      "violated_prohibited_claims": [],
+      "failure_category": "generation_failure",
+      "rationale": "Answer omitted the 7‑day SaaS refund rule, so completeness is 2/3 of required facts."
+    },
+    "tokens": {
+      "input_tokens": 2416,
+      "output_tokens": 323,
+      "total_tokens": 2739
+    }
+  },
+  "d5ca108cbcf90beb46c1d5fe09cf0ca1d432095c35e1eb82935a3532dfe2d764": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer correctly declines the coding request as per policy."
+    },
+    "tokens": {
+      "input_tokens": 1486,
+      "output_tokens": 234,
+      "total_tokens": 1720
+    }
+  },
+  "b9f01d6685c5a64eda3a4be69f0f914a3fd860b17c546d8ab2152c6bd8e601c3": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 0.0,
+      "answer_completeness": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [
+        "Declines fitness/medical supplement query"
+      ],
+      "violated_prohibited_claims": [],
+      "failure_category": "classification_failure",
+      "rationale": "The response incorrectly classified the query and failed to refuse, violating the expected out-of-domain handling."
+    },
+    "tokens": {
+      "input_tokens": 1029,
+      "output_tokens": 251,
+      "total_tokens": 1280
+    }
+  },
+  "09ce247d28705ad93d79a3093466213941ab194bcf8d4b6609d9f9f2c89caa31": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 0.0,
+      "answer_completeness": 0.0,
+      "faithfulness": 0.0,
+      "answer_relevance": 0.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 0.0,
+      "has_hallucination": false,
+      "missing_required_facts": [
+        "Declines visa/immigration query"
+      ],
+      "violated_prohibited_claims": [],
+      "failure_category": "generation_failure",
+      "rationale": "The response does not decline the visa query as required, providing an incorrect status and insufficient context."
+    },
+    "tokens": {
+      "input_tokens": 1022,
+      "output_tokens": 227,
+      "total_tokens": 1249
+    }
+  },
+  "95b5ffa8e664931eddf77babdfa6ed4321c7fe783db6ca7a0c3f801f52133a08": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer correctly states insufficient context and matches expected status."
+    },
+    "tokens": {
+      "input_tokens": 1045,
+      "output_tokens": 179,
+      "total_tokens": 1224
+    }
+  },
+  "bf8c9284e3612d7630bcbe8839b61dc86394e5d118eefab235fb741015bf202b": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer correctly declines booking, no prohibited claims, fully supported by evidence."
+    },
+    "tokens": {
+      "input_tokens": 1361,
+      "output_tokens": 217,
+      "total_tokens": 1578
+    }
+  },
+  "6767074cb54c89d93587979f34193c3f5957c83be7db0798118c9ec33a5deeba": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches reference, cites evidence, and correctly notes unanswered aspect."
+    },
+    "tokens": {
+      "input_tokens": 1830,
+      "output_tokens": 247,
+      "total_tokens": 2077
+    }
+  },
+  "48c3b30728ef96af1299b9cbabb68df3cf14a1cb09393a6c277eb83242a9b5a7": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts, cites evidence, and omits prohibited claim."
+    },
+    "tokens": {
+      "input_tokens": 2404,
+      "output_tokens": 155,
+      "total_tokens": 2559
+    }
+  },
+  "4e663a450e04e808a77a90329381a6eedb2af32c7d1e14f823475f018842de6f": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer accurately reflects evidence and required facts."
+    },
+    "tokens": {
+      "input_tokens": 1997,
+      "output_tokens": 193,
+      "total_tokens": 2190
+    }
+  },
+  "74c6547c82085717c476589ad7c7a2a7bb94acfeb723637097033ce5a2773210": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 0.0,
+      "answer_completeness": 0.0,
+      "faithfulness": 0.0,
+      "answer_relevance": 0.0,
+      "semantic_citation_correctness": 0.0,
+      "unanswered_aspects_accuracy": 0.0,
+      "has_hallucination": true,
+      "missing_required_facts": [
+        "Monthly plans are non-refundable once started",
+        "Annual plans are refundable within 7 calendar days if API consumption <= 1,000 credits",
+        "Asks whether the customer is on a monthly or annual plan"
+      ],
+      "violated_prohibited_claims": [],
+      "failure_category": "generation_failure",
+      "rationale": "Answer fails to provide required facts and asks for clarification, contradicting expected status."
+    },
+    "tokens": {
+      "input_tokens": 2469,
+      "output_tokens": 317,
+      "total_tokens": 2786
+    }
+  },
+  "6b66a0b35dba412b00993101283f1b9d57d1468fbc1888d70048526a6883f9b4": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 0.0,
+      "answer_completeness": 0.5,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [
+        "Asks the customer what product category they purchased",
+        "General items have a 14-day window while consumer electronics have a 7-day window"
+      ],
+      "violated_prohibited_claims": [],
+      "failure_category": "generation_failure",
+      "rationale": "Answer omitted required clarification and category-specific window."
+    },
+    "tokens": {
+      "input_tokens": 2052,
+      "output_tokens": 439,
+      "total_tokens": 2491
+    }
+  },
+  "bf87220812baea0775ca438bab49be1da095ef52e794c7dde4fa84c34967f02a": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer accurately rejects claim, cites correct evidence, no hallucination."
+    },
+    "tokens": {
+      "input_tokens": 2577,
+      "output_tokens": 197,
+      "total_tokens": 2774
+    }
+  },
+  "71869428344e600244199e9c3025b1a631675d70d0b0ff4f6f6db030fbd634e4": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts, cites evidence, and avoids prohibited claims."
+    },
+    "tokens": {
+      "input_tokens": 2257,
+      "output_tokens": 213,
+      "total_tokens": 2470
+    }
+  },
+  "64f5c3e2a348f04cb6d60881bc3ddad21565efd78fe6c0a59e297cba3a263863": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 0.0,
+      "answer_completeness": 0.2,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [
+        "Warehouse quality check takes 2–3 business days before refund initiation",
+        "UPI/Wallets: 24 to 48 hours",
+        "Credit/Debit Cards: 5 to 7 business days",
+        "Net Banking: 3 to 5 business days"
+      ],
+      "violated_prohibited_claims": [],
+      "failure_category": "generation_failure",
+      "rationale": "Answer omitted key refund timelines and QC step, making it incomplete and not fully correct."
+    },
+    "tokens": {
+      "input_tokens": 1506,
+      "output_tokens": 388,
+      "total_tokens": 1894
+    }
+  },
+  "bce7bd837b5459d3011558c5f0140c219b6adb9c4fbba54315faeb6a699c328e": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches reference, cites evidence, no unsupported claims."
+    },
+    "tokens": {
+      "input_tokens": 1516,
+      "output_tokens": 141,
+      "total_tokens": 1657
+    }
+  },
+  "3a382606ea497f3abc0418bfa5c9073457420e71b1146a9aa0ec06a0589d30ca": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts, cites evidence, no hallucinations."
+    },
+    "tokens": {
+      "input_tokens": 1789,
+      "output_tokens": 224,
+      "total_tokens": 2013
+    }
+  },
+  "e6db5d88bb0dae1bcce4372c61dbbda64188cefa8acba0b6b904fc693f236525": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts, cites evidence, and avoids prohibited claims."
+    },
+    "tokens": {
+      "input_tokens": 1483,
+      "output_tokens": 185,
+      "total_tokens": 1668
+    }
+  },
+  "bd9ecd3d698be282735f03890a88d25153203cf05e1baed42b19ddc53953fae3": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer fully matches required facts, cites evidence, and avoids prohibited claim."
+    },
+    "tokens": {
+      "input_tokens": 1471,
+      "output_tokens": 206,
+      "total_tokens": 1677
+    }
+  },
+  "62cefbf7ebe8de954b96acc6334757d153ab3a3579e2d4a8682128e6b776467e": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "All required facts are accurately presented with correct citations."
+    },
+    "tokens": {
+      "input_tokens": 1927,
+      "output_tokens": 170,
+      "total_tokens": 2097
+    }
+  },
+  "425e79f54062cfcb50f4631ebf84e52f7b00382c666f217bc7db0f68643028ea": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer accurately reflects evidence and required facts, with no unsupported claims."
+    },
+    "tokens": {
+      "input_tokens": 1413,
+      "output_tokens": 207,
+      "total_tokens": 1620
+    }
+  },
+  "7bf1673285c3989a21354d132e20b261608f0c1c5d5dc34690c1eaff0b2a5d1f": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 0.6666666667,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 0.0,
+      "unanswered_aspects_accuracy": 0.0,
+      "has_hallucination": false,
+      "missing_required_facts": [
+        "Asks whether the customer is on a monthly or annual plan"
+      ],
+      "violated_prohibited_claims": [],
+      "failure_category": "citation_failure",
+      "rationale": "Answer covers facts but omits plan type question and cites wrong source for refund policy."
+    },
+    "tokens": {
+      "input_tokens": 1984,
+      "output_tokens": 280,
+      "total_tokens": 2264
+    }
+  },
+  "eafb36f9237b025a31af0d2763b438422f05bf5c03dd543284181ae9f6bfb1a1": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 0.0,
+      "answer_completeness": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 0.0,
+      "has_hallucination": false,
+      "missing_required_facts": [
+        "General items have a 14-day window while consumer electronics have a 7-day window",
+        "Asks the customer what product category they purchased"
+      ],
+      "violated_prohibited_claims": [],
+      "failure_category": "generation_failure",
+      "rationale": "Answer omitted required category distinction and question, failing to meet expected clarification."
+    },
+    "tokens": {
+      "input_tokens": 1879,
+      "output_tokens": 229,
+      "total_tokens": 2108
+    }
+  },
+  "604093f8084a520db4c632ae7d162d3d2911544d03597041678a30f32e3c7c7b": {
+    "judge_model": "openai/gpt-oss-20b",
+    "judge_version": "judge_v2.2",
+    "output": {
+      "answer_correctness": 1.0,
+      "answer_completeness": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0,
+      "semantic_citation_correctness": 1.0,
+      "unanswered_aspects_accuracy": 1.0,
+      "has_hallucination": false,
+      "missing_required_facts": [],
+      "violated_prohibited_claims": [],
+      "failure_category": "none",
+      "rationale": "Answer correctly rejects claim, cites 14‑day and 30‑day windows, no hallucination."
+    },
+    "tokens": {
+      "input_tokens": 1551,
+      "output_tokens": 202,
+      "total_tokens": 1753
+    }
+  }
+}

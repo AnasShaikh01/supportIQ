@@ -1,0 +1,173 @@
+[
+  {
+    "test_id": "HO_01",
+    "query": "Can I return digital gift cards or downloaded software if I bought them by mistake?",
+    "category": "semantic",
+    "expected_chunk_ids": [
+      "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Unseen semantic check on non-refundable digital goods in Refund policy.txt."
+  },
+  {
+    "test_id": "HO_02",
+    "query": "Who do I call or email if my refund hasn't arrived after a week?",
+    "category": "semantic",
+    "expected_chunk_ids": [
+      "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_2"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Unseen semantic check on escalation support contact details in Refund policy.txt."
+  },
+  {
+    "test_id": "HO_03",
+    "query": "Can I update my delivery address after the courier tracking link is generated?",
+    "category": "semantic",
+    "expected_chunk_ids": [
+      "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Unseen semantic check on post-packing address modification restrictions."
+  },
+  {
+    "test_id": "HO_04",
+    "query": "Do you deliver products outside India?",
+    "category": "semantic",
+    "expected_chunk_ids": [
+      "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Unseen semantic check on domestic-only shipping restriction."
+  },
+  {
+    "test_id": "HO_05",
+    "query": "Can I test out the Pro features for free before putting in my credit card?",
+    "category": "semantic",
+    "expected_chunk_ids": [
+      "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_0"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Unseen semantic check on 14-day Pro evaluation trial without upfront card registration."
+  },
+  {
+    "test_id": "HO_06",
+    "query": "I signed up with my Google account, why can't I reset my password on the login page?",
+    "category": "semantic",
+    "expected_chunk_ids": [
+      "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_0"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Unseen semantic check on Google Workspace OAuth federation bypassing local password reset."
+  },
+  {
+    "test_id": "HO_07",
+    "query": "HTTP 429 Retry-After exponential backoff",
+    "category": "keyword",
+    "expected_chunk_ids": [
+      "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Unseen keyword query targeting rate-limit HTTP status and header names."
+  },
+  {
+    "test_id": "HO_08",
+    "query": "RFC 6238 TOTP recovery codes",
+    "category": "keyword",
+    "expected_chunk_ids": [
+      "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_0"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Unseen keyword query targeting MFA standard RFC 6238."
+  },
+  {
+    "test_id": "HO_09",
+    "query": "How much does express air shipping cost for Tier-1 pin codes?",
+    "category": "factual",
+    "expected_chunk_ids": [
+      "e0db6b02abf163e9b28d18562a0c9b3841bce6cc61fa19dfeff01a3725e2bb6a_0"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Unseen factual check on ₹149 express air shipping fee."
+  },
+  {
+    "test_id": "HO_10",
+    "query": "How many team members are allowed on the free Starter tier?",
+    "category": "factual",
+    "expected_chunk_ids": [
+      "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_0"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Unseen factual check on 2 active workspace seats on Starter tier."
+  },
+  {
+    "test_id": "HO_11",
+    "query": "Within how many milliseconds must our webhook endpoint respond before it times out?",
+    "category": "factual",
+    "expected_chunk_ids": [
+      "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Unseen factual check on 5,000 ms webhook acknowledgment timeout."
+  },
+  {
+    "test_id": "HO_12",
+    "query": "If I log back into my account within 10 days of requesting account deletion, does it cancel the deletion?",
+    "category": "factual",
+    "expected_chunk_ids": [
+      "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Unseen factual check on aborting account deletion during the 14-day quarantine window."
+  },
+  {
+    "test_id": "HO_13",
+    "query": "How do I authenticate API requests and what happens if our webhook fails 5 consecutive deliveries?",
+    "category": "multi_chunk",
+    "expected_chunk_ids": [
+      "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_0",
+      "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1"
+    ],
+    "expected_behaviour": "retrieve",
+    "description": "Unseen multi-chunk check combining Bearer token authentication and DISABLED webhook state."
+  },
+  {
+    "test_id": "HO_14",
+    "query": "What is the best espresso machine to buy under ₹20,000 in India?",
+    "category": "out_of_domain",
+    "expected_chunk_ids": [],
+    "expected_behaviour": "reject",
+    "description": "Unseen consumer appliance OOD query."
+  },
+  {
+    "test_id": "HO_15",
+    "query": "How do I configure nginx reverse proxy SSL certificates with Certbot?",
+    "category": "out_of_domain",
+    "expected_chunk_ids": [],
+    "expected_behaviour": "reject",
+    "description": "Unseen DevOps OOD query containing technical vocabulary ('reverse proxy') to test false positives."
+  },
+  {
+    "test_id": "HO_16",
+    "query": "What is the RBI repo rate announced in the latest monetary policy?",
+    "category": "out_of_domain",
+    "expected_chunk_ids": [],
+    "expected_behaviour": "reject",
+    "description": "Unseen macroeconomics OOD query mentioning 'RBI' (which appears in Billing.txt)."
+  },
+  {
+    "test_id": "HO_17",
+    "query": "Can you recommend a high-protein vegetarian meal plan for muscle gain?",
+    "category": "out_of_domain",
+    "expected_chunk_ids": [],
+    "expected_behaviour": "reject",
+    "description": "Unseen nutrition OOD query."
+  },
+  {
+    "test_id": "HO_18",
+    "query": "What documents are required to open a Demat trading account?",
+    "category": "out_of_domain",
+    "expected_chunk_ids": [],
+    "expected_behaviour": "reject",
+    "description": "Unseen personal finance OOD query."
+  }
+]
