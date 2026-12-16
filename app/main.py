@@ -1,11 +1,15 @@
 import logging
+from contextlib import asynccontextmanager
 from uuid import uuid4
 from fastapi import FastAPI, UploadFile, File, HTTPException, status, Depends
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from pydantic import BaseModel
 from app.core.config import settings
+from app.db.database import engine
+from app.db.models import Base
 from app.db.session import get_db
+from app.conversation.routes import router as conversation_router
 from app.services.knowledge_service import knowledge_service
 from app.ingestion.loader import DocumentExtractionError
 from app.retrieval.schemas import RetrievalQuery, RetrievalResponse
@@ -27,14 +31,24 @@ def _configure_application_logging() -> None:
     without duplicating handlers when running under Uvicorn.
     """
     if not logging.getLogger().handlers:
-        logging.basicConfig(level=logging.INFO,
-            format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",)
+        logging.basicConfig(
+            level=logging.INFO,
+            format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+        )
     logging.getLogger("app").setLevel(logging.INFO)
 
 _configure_application_logging()
 
 logger = logging.getLogger(__name__)
-app = FastAPI(title=settings.PROJECT_NAME)
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    # Creates only missing tables without altering or dropping existing ones
+    Base.metadata.create_all(bind=engine)
+    yield
+
+app = FastAPI(title=settings.PROJECT_NAME, lifespan=lifespan)
+app.include_router(conversation_router, prefix=settings.API_V1_STR)
 
 class IngestionResponse(BaseModel):
     document_id: str
@@ -54,7 +68,6 @@ def health_check(db: Session = Depends(get_db)):
             detail="Database connection unavailable",
         )
     return {"status": "healthy", "service": settings.PROJECT_NAME, "database": "connected"}
-
 
 @app.post(
     f"{settings.API_V1_STR}/ingest",

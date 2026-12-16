@@ -2,7 +2,7 @@ from functools import lru_cache
 import json
 import logging
 import time
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Sequence
 import tiktoken
 from app.core.config import settings
 from app.generation.prompts import build_rag_prompt_skeleton, escape_xml_delimiters
@@ -19,10 +19,12 @@ logger = logging.getLogger(__name__)
 
 _BLOCK_SEPARATOR = "\n\n---\n\n"
 
+
 @lru_cache(maxsize=1)
 def _get_tokenizer() -> tiktoken.Encoding:
     """Initialize and cache the o200k_base tokenizer once per process."""
     return tiktoken.get_encoding("o200k_base")
+
 
 @lru_cache(maxsize=1)
 def _get_schema_token_overhead() -> int:
@@ -31,21 +33,36 @@ def _get_schema_token_overhead() -> int:
         StructuredGenerationOutput.model_json_schema(),
         separators=(",", ":"),
     )
-    return len(_get_tokenizer().encode(schema_json))
+    return len(_get_tokenizer().encode(schema_json, disallowed_special=()))
+
 
 def count_estimated_tokens(text: str) -> int:
-    """Return estimated token count using o200k_base."""
+    """Return estimated token count using o200k_base without failing on special-token literals."""
     if not text:
         return 0
-    return len(_get_tokenizer().encode(text))
+    return len(_get_tokenizer().encode(text, disallowed_special=()))
 
-def calculate_context_token_budget(query: str = "") -> int:
+
+def calculate_context_token_budget(
+    query: str = "",
+    history_text: Optional[str] = None,
+    resolved_query: Optional[str] = None,
+    detected_intents: Optional[Sequence[str]] = None,
+    uncovered_requests: Optional[Sequence[str]] = None,
+) -> int:
     """
-    Calculate the available evidence token budget:
+    Calculate the available evidence token budget accounting for system instructions,
+    optional conversation history, queries, schema overhead, max output, and safety margin:
     available_budget = max(0, context_window - prompt_tokens - schema_tokens - max_output_tokens - safety_margin)
     context_budget = min(max_context_tokens, available_budget)
     """
-    skeleton_messages = build_rag_prompt_skeleton(query)
+    skeleton_messages = build_rag_prompt_skeleton(
+        query=query,
+        history_text=history_text,
+        resolved_query=resolved_query,
+        detected_intents=detected_intents,
+        uncovered_requests=uncovered_requests,
+    )
     prompt_tokens = sum(
         count_estimated_tokens(str(msg.content)) for msg in skeleton_messages
     )
@@ -61,6 +78,7 @@ def calculate_context_token_budget(query: str = "") -> int:
     )
     return min(settings.MAX_CONTEXT_TOKENS, available_budget)
 
+
 def _extract_heading_path(raw_heading: object) -> List[str]:
     if isinstance(raw_heading, list):
         return [str(h).strip() for h in raw_heading if str(h).strip()]
@@ -68,15 +86,18 @@ def _extract_heading_path(raw_heading: object) -> List[str]:
         return [raw_heading.strip()]
     return []
 
+
 def _extract_int_or_none(value: object) -> Optional[int]:
     if isinstance(value, int) and not isinstance(value, bool):
         return value
     return None
 
+
 def _extract_str_or_none(value: object) -> Optional[str]:
     if isinstance(value, str) and value.strip():
         return value.strip()
     return None
+
 
 def _build_scores(chunk: ChunkResult) -> RetrievalScores:
     return RetrievalScores(
@@ -85,6 +106,7 @@ def _build_scores(chunk: ChunkResult) -> RetrievalScores:
         rrf_score=chunk.rrf_score,
         rerank_score=chunk.rerank_score,
     )
+
 
 def _format_evidence_block(
     citation_id: str,
@@ -105,10 +127,15 @@ def _format_evidence_block(
     header_block = "\n".join(header_lines)
     return f"{header_block}\n\nContent:\n{content}"
 
+
 def build_context(
     retrieval_response: RetrievalResponse,
     query: Optional[str] = None,
     timings_out: Optional[Dict[str, float]] = None,
+    history_text: Optional[str] = None,
+    resolved_query: Optional[str] = None,
+    detected_intents: Optional[Sequence[str]] = None,
+    uncovered_requests: Optional[Sequence[str]] = None,
 ) -> ContextBuildResult:
     """
     Construct a rank-preserving, deduplicated, budget-aware, citation-tagged
@@ -117,14 +144,22 @@ def build_context(
     start_time = time.perf_counter()
 
     effective_query = query if query is not None else retrieval_response.query
-    context_token_budget = calculate_context_token_budget(effective_query)
+    context_token_budget = calculate_context_token_budget(
+        query=effective_query,
+        history_text=history_text,
+        resolved_query=resolved_query,
+        detected_intents=detected_intents,
+        uncovered_requests=uncovered_requests,
+    )
 
     original_chunk_count = len(retrieval_response.results)
-    unique_candidates: List[tuple[ChunkResult, str, Optional[str], Optional[int], Optional[int], List[str], RetrievalScores]] = []
+    unique_candidates: List[
+        tuple[ChunkResult, str, Optional[str], Optional[int], Optional[int], List[str], RetrievalScores]
+    ] = []
     candidate_index_by_content: Dict[str, int] = {}
+    candidate_duplicates: List[List[DuplicateSourceReference]] = []
     removed_duplicate_count = 0
 
-    # 1. Remove empty chunks and deduplicate identical content while preserving provenance
     for chunk in retrieval_response.results:
         cleaned_content = chunk.content.strip()
         if not cleaned_content:
@@ -139,7 +174,6 @@ def build_context(
 
         if cleaned_content in candidate_index_by_content:
             primary_idx = candidate_index_by_content[cleaned_content]
-            # Attach duplicate reference to a list on the candidate tuple
             candidate_duplicates[primary_idx].append(
                 DuplicateSourceReference(
                     chunk_id=chunk.chunk_id,
@@ -154,16 +188,12 @@ def build_context(
             removed_duplicate_count += 1
             continue
 
-        if not unique_candidates:
-            candidate_duplicates: List[List[DuplicateSourceReference]] = []
-
         candidate_index_by_content[cleaned_content] = len(unique_candidates)
         unique_candidates.append(
             (chunk, cleaned_content, filename, page_number, chunk_index, heading_path, scores)
         )
         candidate_duplicates.append([])
 
-    # 2. Budget-aware selection in retrieval ranking order (skip oversized chunks, continue loop)
     citation_map: Dict[str, SourceMappingEntry] = {}
     formatted_blocks: List[str] = []
     escaped_blocks: List[str] = []

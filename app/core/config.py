@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     MAX_CONTEXT_TOKENS: int = 3_000
     TOKEN_SAFETY_MARGIN: int = 256
 
+    MAX_RECENT_MESSAGES: int = 10
+    CONVERSATION_HISTORY_TOKEN_BUDGET: int = 1500
+
     model_config = SettingsConfigDict(
         env_file=".env",
         case_sensitive=True,
@@ -82,6 +85,16 @@ class Settings(BaseSettings):
             raise ValueError(
                 "LLM_MAX_TOKENS + TOKEN_SAFETY_MARGIN must be strictly less than LLM_CONTEXT_WINDOW"
             )
+        return self
+
+    @model_validator(mode="after")
+    def validate_conversation_settings(self):
+        if self.MAX_RECENT_MESSAGES <= 0:
+            raise ValueError("MAX_RECENT_MESSAGES must be strictly greater than 0")
+        if self.CONVERSATION_HISTORY_TOKEN_BUDGET <= 0:
+            raise ValueError("CONVERSATION_HISTORY_TOKEN_BUDGET must be strictly greater than 0")
+        if self.CONVERSATION_HISTORY_TOKEN_BUDGET > self.LLM_CONTEXT_WINDOW:
+            raise ValueError("CONVERSATION_HISTORY_TOKEN_BUDGET cannot exceed LLM_CONTEXT_WINDOW")
         return self
 
 

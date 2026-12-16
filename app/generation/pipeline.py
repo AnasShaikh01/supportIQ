@@ -1,7 +1,7 @@
 import logging
 import re
 import time
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.generation.context_builder import (
@@ -27,7 +27,7 @@ from app.generation.schemas import (
     StructuredLLMResponse,
 )
 from app.retrieval.retriever import retrieve_chunks
-from app.retrieval.schemas import RetrievalQuery
+from app.retrieval.schemas import RetrievalQuery, RetrievalResponse
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +42,6 @@ _ZERO_WIDTH_CHARS_PATTERN = re.compile(r"[\u200b\u200c\u200d\u2060\ufeff]")
 _UNICODE_OPEN_BRACKET_PATTERN = re.compile(r"[【［]")
 _UNICODE_CLOSE_BRACKET_PATTERN = re.compile(r"[】］]")
 
-# Matches single or grouped bracketed source markers such as [S1], [s1], or [S1, S2]
 _INLINE_CITATION_GROUP_PATTERN = re.compile(
     r"\[([sS]\d+(?:\s*[,;]\s*[sS]\d+)*)\]"
 )
@@ -77,7 +76,6 @@ def resolve_structured_citations(
     """
     normalized_answer = _normalize_inline_citations(structured_output.answer)
 
-    # Reject blank structured citation IDs and deduplicate while preserving order
     deduped_ids: List[str] = []
     seen_ids: set[str] = set()
     for raw_id in structured_output.citation_ids:
@@ -93,7 +91,6 @@ def resolve_structured_citations(
         seen_ids.add(cid)
         deduped_ids.append(cid)
 
-    # Validate every structured citation ID exists in the supplied context
     invalid_structured_ids = [cid for cid in deduped_ids if cid not in citation_map]
     if invalid_structured_ids:
         logger.error(
@@ -105,7 +102,6 @@ def resolve_structured_citations(
             f"Generated response referenced invalid citation identifier(s): {', '.join(invalid_structured_ids)}"
         )
 
-    # Extract inline canonical markers and verify consistency with structured citation_ids
     inline_ids_ordered: List[str] = []
     seen_inline: set[str] = set()
     for cid in _CANONICAL_CITATION_PATTERN.findall(normalized_answer):
@@ -170,11 +166,6 @@ def _normalize_answerability_fields(
 
 
 def _combine_token_counts(first: Optional[int], second: Optional[int]) -> Optional[int]:
-    """
-    Combine token usage across two executed attempts.
-    Returns None (unknown) if either attempt's token count is unavailable so
-    total usage is never underreported as a partial sum.
-    """
     if first is None or second is None:
         return None
     return first + second
@@ -249,22 +240,26 @@ def retrieve_generation_context(
     return result
 
 
-def generate_rag_response(
-    db: Session,
-    request: GenerationRequest,
+def generate_from_retrieval(
+    query: str,
+    retrieval_response: RetrievalResponse,
     timings_out: Optional[Dict[str, float]] = None,
+    history_text: Optional[str] = None,
+    resolved_query: Optional[str] = None,
+    detected_intents: Optional[Sequence[str]] = None,
+    uncovered_requests: Optional[Sequence[str]] = None,
+    rag_start_time: Optional[float] = None,
 ) -> RAGGenerationResult:
     """
-    Orchestrate end-to-end structured RAG generation with answerability classification,
-    runtime response validation, and at most one bounded corrective retry.
-    Skips LLM invocation and returns insufficient_context when no usable context fits within budget.
+    Run structured context building, grounded generation, response validation, and
+    bounded corrective retry over an already-retrieved RetrievalResponse.
+    Used by both stateless RAG and multi-intent conversational RAG.
     """
     from app.generation.response_validator import validate_structured_response
 
-    rag_start = time.perf_counter()
+    rag_start = rag_start_time if rag_start_time is not None else time.perf_counter()
     timings: Dict[str, float] = timings_out if timings_out is not None else {}
 
-    # Reset generation-stage timings so reused dicts never retain stale values
     timings["context_construction_ms"] = 0.0
     timings["prompt_construction_ms"] = 0.0
     timings["llm_generation_ms"] = 0.0
@@ -273,13 +268,17 @@ def generate_rag_response(
     timings["rag_total_ms"] = 0.0
 
     try:
-        stage_result = retrieve_generation_context(
-            db=db,
-            request=request,
+        context_result = build_context(
+            retrieval_response=retrieval_response,
+            query=query,
             timings_out=timings,
+            history_text=history_text,
+            resolved_query=resolved_query,
+            detected_intents=detected_intents,
+            uncovered_requests=uncovered_requests,
         )
 
-        if not stage_result.has_context:
+        if not context_result.has_context:
             rag_total_ms = round((time.perf_counter() - rag_start) * 1000, 2)
             timings["rag_total_ms"] = rag_total_ms
 
@@ -287,14 +286,14 @@ def generate_rag_response(
                 "RAG pipeline bypassed LLM due to insufficient context (prompt_version=%s, status=%s, retrieved=%d, budget_excluded=%d, budget=%d, rag_total_ms=%.2f)",
                 PROMPT_VERSION,
                 AnswerabilityStatus.INSUFFICIENT_CONTEXT.value,
-                stage_result.context_result.original_chunk_count,
-                stage_result.context_result.excluded_due_to_budget_count,
-                stage_result.context_result.context_token_budget,
+                context_result.original_chunk_count,
+                context_result.excluded_due_to_budget_count,
+                context_result.context_token_budget,
                 rag_total_ms,
             )
 
             return RAGGenerationResult(
-                query=request.query,
+                query=query,
                 answer=INSUFFICIENT_CONTEXT_RESPONSE,
                 citation_ids=[],
                 cited_sources=[],
@@ -308,17 +307,27 @@ def generate_rag_response(
                 generation_attempts=0,
                 validation_result=None,
                 citation_map={},
-                retrieval_response=stage_result.retrieval_response,
-                context_result=stage_result.context_result,
+                retrieval_response=retrieval_response,
+                context_result=context_result,
                 llm_response=None,
                 execution_time_ms=rag_total_ms,
             )
 
         messages = build_rag_messages(
-            query=request.query,
-            formatted_context=stage_result.context_result.formatted_context,
+            query=query,
+            formatted_context=context_result.formatted_context,
             timings_out=timings,
+            history_text=history_text,
+            resolved_query=resolved_query,
+            detected_intents=detected_intents,
+            uncovered_requests=uncovered_requests,
         )
+
+        if not _fits_within_context_window(messages):
+            logger.error("Initial generation prompt exceeds model context window.")
+            raise LLMGenerationError(
+                "Generated prompt exceeded configured model context window."
+            )
 
         # --- Attempt 1: Initial structured generation ---
         generation_attempts = 1
@@ -370,7 +379,7 @@ def generate_rag_response(
         if first_llm_response is not None:
             validation_res, cand_answer, cand_ids, cand_sources = validate_structured_response(
                 structured_output=first_llm_response.parsed_output,
-                citation_map=stage_result.context_result.citation_map,
+                citation_map=context_result.citation_map,
                 finish_reason=first_llm_response.finish_reason,
                 timings_out=timings,
             )
@@ -392,11 +401,15 @@ def generate_rag_response(
             generation_attempts = 2
 
             corrective_messages = build_corrective_rag_messages(
-                query=request.query,
-                formatted_context=stage_result.context_result.formatted_context,
+                query=query,
+                formatted_context=context_result.formatted_context,
                 previous_response=previous_raw_response,
                 validation_errors=validation_errors,
                 timings_out=timings,
+                history_text=history_text,
+                resolved_query=resolved_query,
+                detected_intents=detected_intents,
+                uncovered_requests=uncovered_requests,
             )
 
             if not _fits_within_context_window(corrective_messages):
@@ -424,7 +437,7 @@ def generate_rag_response(
 
             retry_validation, cand_answer, cand_ids, cand_sources = validate_structured_response(
                 structured_output=second_llm_response.parsed_output,
-                citation_map=stage_result.context_result.citation_map,
+                citation_map=context_result.citation_map,
                 finish_reason=second_llm_response.finish_reason,
                 timings_out=timings,
             )
@@ -440,9 +453,6 @@ def generate_rag_response(
                     "Generated response failed validation after corrective retry."
                 )
 
-            # Accumulate provider token usage and latency across both attempts.
-            # If Attempt 1 failed parsing (first_llm_response is None), preserve Attempt 1's
-            # recorded latency from attempt_1_timings and mark combined tokens as unknown (None).
             attempt_1_llm_ms = (
                 first_llm_response.execution_time_ms
                 if first_llm_response is not None
@@ -489,14 +499,14 @@ def generate_rag_response(
             generation_attempts,
             parsed_output.answerability_status.value,
             parsed_output.escalation_recommended,
-            stage_result.context_result.included_chunk_count,
-            stage_result.context_result.excluded_due_to_budget_count,
-            stage_result.context_result.estimated_context_tokens,
-            stage_result.context_result.context_token_budget,
+            context_result.included_chunk_count,
+            context_result.excluded_due_to_budget_count,
+            context_result.estimated_context_tokens,
+            context_result.context_token_budget,
             accepted_llm_response.input_tokens,
             accepted_llm_response.output_tokens,
             len(cited_sources),
-            stage_result.retrieval_response.execution_time_ms,
+            retrieval_response.execution_time_ms,
             timings["response_validation_ms"],
             timings["corrective_retry_ms"],
             accepted_llm_response.execution_time_ms,
@@ -504,7 +514,7 @@ def generate_rag_response(
         )
 
         return RAGGenerationResult(
-            query=request.query,
+            query=query,
             answer=cleaned_answer,
             citation_ids=citation_ids,
             cited_sources=cited_sources,
@@ -517,11 +527,44 @@ def generate_rag_response(
             llm_called=True,
             generation_attempts=generation_attempts,
             validation_result=accepted_validation,
-            citation_map=stage_result.context_result.citation_map,
-            retrieval_response=stage_result.retrieval_response,
-            context_result=stage_result.context_result,
+            citation_map=context_result.citation_map,
+            retrieval_response=retrieval_response,
+            context_result=context_result,
             llm_response=accepted_llm_response,
             execution_time_ms=rag_total_ms,
         )
     finally:
         timings["rag_total_ms"] = round((time.perf_counter() - rag_start) * 1000, 2)
+
+
+def generate_rag_response(
+    db: Session,
+    request: GenerationRequest,
+    timings_out: Optional[Dict[str, float]] = None,
+) -> RAGGenerationResult:
+    """
+    Orchestrate end-to-end stateless structured RAG generation with answerability
+    classification, runtime response validation, and bounded corrective retry.
+    """
+    rag_start = time.perf_counter()
+    timings: Dict[str, float] = timings_out if timings_out is not None else {}
+
+    retrieval_query = RetrievalQuery(
+        query=request.query,
+        strategy=settings.DEFAULT_RETRIEVAL_STRATEGY,
+        top_k=settings.FINAL_TOP_K,
+        metadata_filters=request.metadata_filters,
+    )
+
+    retrieval_response = retrieve_chunks(
+        db=db,
+        request=retrieval_query,
+        timings_out=timings,
+    )
+
+    return generate_from_retrieval(
+        query=request.query,
+        retrieval_response=retrieval_response,
+        timings_out=timings,
+        rag_start_time=rag_start,
+    )
