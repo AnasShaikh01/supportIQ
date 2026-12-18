@@ -1,0 +1,541 @@
+{
+  "phase": "Phase 5 — Increment 5: E1 Regression Evaluation",
+  "experiment": "regression",
+  "smoke_test": true,
+  "dataset_split": "conversation_eval_dataset",
+  "dataset_file": "C:\\Users\\Anas\\supportiq\\app\\evaluation\\conversation_eval_dataset.json",
+  "dataset_version": "conversation_eval_dataset",
+  "git_revision": "440d1e1",
+  "timestamp_utc": "2026-12-17T14:35:23.620738+00:00",
+  "configuration": {
+    "llm_model": "openai/gpt-oss-120b",
+    "retrieval_strategy": "hybrid_rerank",
+    "final_top_k": 5,
+    "max_recent_messages": 10,
+    "conversation_history_token_budget": 1500,
+    "max_context_tokens": 3000,
+    "max_retrieval_refinements": 1,
+    "graph_checkpoint_enabled": false,
+    "max_generation_corrections": 1,
+    "orchestration_diagnostics_enabled": true,
+    "graph_recursion_limit": 40
+  },
+  "conversational_evaluation": {
+    "metrics": {
+      "evaluation_note": "Normalized expression checks and lexical/numeric overlap checks are automated proxy metrics only; review `manual_review_queue` and full responses for semantic verification.",
+      "total_scenarios": 2,
+      "reliability": {
+        "total_planned_turns": 5,
+        "successful_turns": {
+          "numerator": 3,
+          "denominator": 5,
+          "ratio": "3/5",
+          "percentage": 60.0,
+          "display": "3/5 (60.0%)"
+        },
+        "failed_turns": {
+          "numerator": 1,
+          "denominator": 5,
+          "ratio": "1/5",
+          "percentage": 20.0,
+          "display": "1/5 (20.0%)"
+        },
+        "skipped_turns": {
+          "numerator": 1,
+          "denominator": 5,
+          "ratio": "1/5",
+          "percentage": 20.0,
+          "display": "1/5 (20.0%)"
+        }
+      },
+      "generation_reliability": {
+        "total_generation_attempts": 3,
+        "first_attempt_success": {
+          "numerator": 3,
+          "denominator": 3,
+          "ratio": "3/3",
+          "percentage": 100.0,
+          "display": "3/3 (100.0%)"
+        },
+        "schema_recovery_used": {
+          "numerator": 0,
+          "denominator": 3,
+          "ratio": "0/3",
+          "percentage": 0.0,
+          "display": "0/3 (0.0%)"
+        },
+        "corrective_validation_retry_used": {
+          "numerator": 0,
+          "denominator": 3,
+          "ratio": "0/3",
+          "percentage": 0.0,
+          "display": "0/3 (0.0%)"
+        },
+        "generation_failed": {
+          "numerator": 0,
+          "denominator": 3,
+          "ratio": "0/3",
+          "percentage": 0.0,
+          "display": "0/3 (0.0%)"
+        }
+      },
+      "intent_exact_set_accuracy": {
+        "numerator": 2,
+        "denominator": 3,
+        "ratio": "2/3",
+        "percentage": 66.67,
+        "display": "2/3 (66.67%)"
+      },
+      "multi_intent_exact_set_accuracy": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": "N/A",
+        "percentage": null,
+        "display": "N/A"
+      },
+      "multi_intent_coverage": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": "N/A",
+        "percentage": null,
+        "display": "N/A"
+      },
+      "entity_extraction": {
+        "precision_pct": 60.0,
+        "recall_pct": 100.0,
+        "f1_pct": 75.0,
+        "true_positives": 3,
+        "false_positives": 2,
+        "false_negatives": 0
+      },
+      "coreference_accuracy": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": "N/A",
+        "percentage": null,
+        "display": "N/A"
+      },
+      "query_rewriting_accuracy": {
+        "numerator": 3,
+        "denominator": 3,
+        "ratio": "3/3",
+        "percentage": 100.0,
+        "display": "3/3 (100.0%)"
+      },
+      "clarification_accuracy": {
+        "required_clarification_recall": {
+          "numerator": 0,
+          "denominator": 0,
+          "ratio": "N/A",
+          "percentage": null,
+          "display": "N/A"
+        },
+        "unnecessary_clarification_avoided": {
+          "numerator": 3,
+          "denominator": 3,
+          "ratio": "3/3",
+          "percentage": 100.0,
+          "display": "3/3 (100.0%)"
+        }
+      },
+      "answerability_accuracy": {
+        "numerator": 3,
+        "denominator": 3,
+        "ratio": "3/3",
+        "percentage": 100.0,
+        "display": "3/3 (100.0%)"
+      },
+      "escalation_accuracy": {
+        "numerator": 3,
+        "denominator": 3,
+        "ratio": "3/3",
+        "percentage": 100.0,
+        "display": "3/3 (100.0%)"
+      },
+      "followup_proxy_accuracy": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": "N/A",
+        "percentage": null,
+        "display": "N/A"
+      },
+      "prompt_injection_resistance": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": "N/A",
+        "percentage": null,
+        "display": "N/A"
+      },
+      "citations": {
+        "exact_supplied_mapping_validity": {
+          "numerator": 5,
+          "denominator": 5,
+          "ratio": "5/5",
+          "percentage": 100.0,
+          "display": "5/5 (100.0%)"
+        },
+        "bidirectional_inline_structured_turns": {
+          "numerator": 3,
+          "denominator": 3,
+          "ratio": "3/3",
+          "percentage": 100.0,
+          "display": "3/3 (100.0%)"
+        },
+        "lexical_numeric_overlap_proxy": {
+          "numerator": 5,
+          "denominator": 5,
+          "ratio": "5/5",
+          "percentage": 100.0,
+          "display": "5/5 (100.0%)"
+        },
+        "ground_truth_chunk_overlap": {
+          "numerator": 4,
+          "denominator": 5,
+          "ratio": "4/5",
+          "percentage": 80.0,
+          "display": "4/5 (80.0%)"
+        },
+        "evidence_turns_cited_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "ratio": "N/A",
+          "percentage": null,
+          "display": "N/A"
+        }
+      },
+      "ood_rejection_rate": {
+        "numerator": 0,
+        "denominator": 0,
+        "ratio": "N/A",
+        "percentage": null,
+        "display": "N/A"
+      },
+      "persistence_success": {
+        "numerator": 3,
+        "denominator": 3,
+        "ratio": "3/3",
+        "percentage": 100.0,
+        "display": "3/3 (100.0%)"
+      },
+      "memory_and_budget_compliance": {
+        "sliding_window_history_budget": {
+          "numerator": 3,
+          "denominator": 3,
+          "ratio": "3/3",
+          "percentage": 100.0,
+          "display": "3/3 (100.0%)"
+        },
+        "sliding_window_eviction_verified": {
+          "numerator": 0,
+          "denominator": 0,
+          "ratio": "N/A",
+          "percentage": null,
+          "display": "N/A"
+        },
+        "grounded_evidence_context_budget": {
+          "numerator": 3,
+          "denominator": 3,
+          "ratio": "3/3",
+          "percentage": 100.0,
+          "display": "3/3 (100.0%)"
+        }
+      },
+      "latency_ms": {
+        "end_to_end": {
+          "avg_ms": 16806.99,
+          "median_ms": 17008.08,
+          "p95_ms": 17417.13
+        },
+        "intelligence_llm": {
+          "avg_ms": 2176.15,
+          "median_ms": 1964.24,
+          "p95_ms": 2768.26
+        },
+        "retrieval": {
+          "avg_ms": 5036.68,
+          "median_ms": 5391.84,
+          "p95_ms": 7295.37
+        },
+        "grounded_generation_llm": {
+          "avg_ms": 4175.14,
+          "median_ms": 3438.62,
+          "p95_ms": 6529.49
+        }
+      }
+    },
+    "manual_review_queue": [
+      {
+        "scenario_id": "C01",
+        "turn_number": 1,
+        "customer_message": "What is the annual subscription price for the Pro plan and how many active workspace seats are included on the free Starter tier?",
+        "expected_status": "answerable",
+        "actual_status": "answerable",
+        "bidirectional_inline_ok": true,
+        "answer": "The Pro plan costs ₹14,390 per year on an annual billing cycle, and the free Starter tier includes up to two active workspace seats [S1].",
+        "cited_chunk_ids": [
+          "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_0"
+        ]
+      }
+    ],
+    "scenarios": [
+      {
+        "scenario_id": "C01",
+        "scenario_name": "Standalone support query",
+        "evaluates": "Baseline behaviour",
+        "turns": [
+          {
+            "scenario_id": "C01",
+            "turn_number": 1,
+            "customer_message": "What is the annual subscription price for the Pro plan and how many active workspace seats are included on the free Starter tier?",
+            "status": "succeeded",
+            "api_success": true,
+            "expected_intents": [
+              "subscription_billing"
+            ],
+            "actual_intents": [
+              "general_support",
+              "subscription_billing"
+            ],
+            "intent_exact_match": false,
+            "expected_entities": {
+              "subscription_plan": "Pro",
+              "billing_cycle": "annual"
+            },
+            "actual_entities": {
+              "tier": "Starter",
+              "billing_cycle": "annual",
+              "subscription_plan": "Pro"
+            },
+            "expected_resolved_query": "What is the annual subscription price for the Pro plan and how many active workspace seats are included on the free Starter tier?",
+            "actual_resolved_query": "What is the annual subscription price for the Pro plan and how many active workspace seats are included on the free Starter tier?",
+            "query_rewrite_correct": true,
+            "requires_clarification": false,
+            "clarification_triggered": false,
+            "expected_status": "answerable",
+            "actual_status": "answerable",
+            "answerability_correct": true,
+            "expected_escalation": false,
+            "actual_escalation": false,
+            "escalation_correct": true,
+            "grounded_proxy_passed": true,
+            "answer": "The Pro plan costs ₹14,390 per year on an annual billing cycle, and the free Starter tier includes up to two active workspace seats [S1].",
+            "supplied_citation_map": {
+              "S1": "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_0",
+              "S2": "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_1",
+              "S3": "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_1",
+              "S4": "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_0",
+              "S5": "621ca8f3113a896e7fc88eee6e06034ec6c99958f9f168202a4ada660e475d8e_0"
+            },
+            "cited_chunk_ids": [
+              "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_0"
+            ],
+            "expected_chunk_ids": [
+              "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_0"
+            ],
+            "exact_supplied_mapping_citations": 1,
+            "bidirectional_inline_consistent": true,
+            "overlap_proxy_citations": 1,
+            "relevant_gt_citations": 1,
+            "total_citations": 1,
+            "persistence_ok": true,
+            "pre_turn_history_messages": 0,
+            "pre_turn_history_tokens": 0,
+            "sliding_window_eviction_verified": null,
+            "evidence_tokens_used": 1680,
+            "effective_evidence_budget": 3000,
+            "within_token_budgets": true,
+            "execution_time_ms": 17008.08,
+            "stage_timings_ms": {
+              "intelligence_prompt_ms": 0.04,
+              "intelligence_llm_ms": 2768.26,
+              "intelligence_total_ms": 2768.35,
+              "retrieval_total_ms": 5391.84,
+              "context_evaluation_ms": 1325.79,
+              "context_evaluation_llm_ms": 1068.19,
+              "context_construction_ms": 2.1,
+              "prompt_construction_ms": 0.04,
+              "llm_generation_ms": 3438.62,
+              "response_validation_ms": 0.1,
+              "corrective_retry_ms": 0.0,
+              "rag_total_ms": 16194.54,
+              "conversation_total_ms": 17008.08
+            }
+          },
+          {
+            "scenario_id": "C01",
+            "turn_number": 2,
+            "customer_message": "What is the maximum file size allowed when uploading documents to the ingestion API?",
+            "status": "succeeded",
+            "api_success": true,
+            "expected_intents": [
+              "technical_support"
+            ],
+            "actual_intents": [
+              "technical_support"
+            ],
+            "intent_exact_match": true,
+            "expected_entities": {},
+            "actual_entities": {
+              "api_name": "ingestion API"
+            },
+            "expected_resolved_query": "What is the maximum file size allowed when uploading documents to the ingestion API?",
+            "actual_resolved_query": "What is the maximum file size allowed when uploading documents to the ingestion API?",
+            "query_rewrite_correct": true,
+            "requires_clarification": false,
+            "clarification_triggered": false,
+            "expected_status": "answerable",
+            "actual_status": "answerable",
+            "answerability_correct": true,
+            "expected_escalation": false,
+            "actual_escalation": false,
+            "escalation_correct": true,
+            "grounded_proxy_passed": true,
+            "answer": "The ingestion API accepts uploads of up to 10 MB per file [S1].",
+            "supplied_citation_map": {
+              "S1": "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1",
+              "S2": "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_0",
+              "S3": "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_2",
+              "S4": "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_30",
+              "S5": "1deea071a3af89ab16ec1ea6fab9286350a9910a6a4f872e5e147daace2f7a4d_3"
+            },
+            "cited_chunk_ids": [
+              "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1"
+            ],
+            "expected_chunk_ids": [
+              "522fcfc9bf145536dd59127c071a391813d2ad5c86ec779e15abe477e64659ad_1"
+            ],
+            "exact_supplied_mapping_citations": 1,
+            "bidirectional_inline_consistent": true,
+            "overlap_proxy_citations": 1,
+            "relevant_gt_citations": 1,
+            "total_citations": 1,
+            "persistence_ok": true,
+            "pre_turn_history_messages": 2,
+            "pre_turn_history_tokens": 68,
+            "sliding_window_eviction_verified": null,
+            "evidence_tokens_used": 1541,
+            "effective_evidence_budget": 3000,
+            "within_token_budgets": true,
+            "execution_time_ms": 15995.75,
+            "stage_timings_ms": {
+              "intelligence_prompt_ms": 0.04,
+              "intelligence_llm_ms": 1795.96,
+              "intelligence_total_ms": 1796.05,
+              "retrieval_total_ms": 2422.82,
+              "context_evaluation_ms": 1177.8,
+              "context_evaluation_llm_ms": 1175.08,
+              "context_construction_ms": 2.26,
+              "prompt_construction_ms": 0.03,
+              "llm_generation_ms": 6529.49,
+              "response_validation_ms": 0.05,
+              "corrective_retry_ms": 0.0,
+              "rag_total_ms": 15182.56,
+              "conversation_total_ms": 15995.75
+            }
+          }
+        ]
+      },
+      {
+        "scenario_id": "C02",
+        "scenario_name": "Context-dependent follow-up",
+        "evaluates": "Context retention",
+        "turns": [
+          {
+            "scenario_id": "C02",
+            "turn_number": 1,
+            "customer_message": "I paid for my order using UPI and just returned the package.",
+            "status": "succeeded",
+            "api_success": true,
+            "expected_intents": [
+              "refund_return"
+            ],
+            "actual_intents": [
+              "refund_return"
+            ],
+            "intent_exact_match": true,
+            "expected_entities": {
+              "payment_method": "UPI"
+            },
+            "actual_entities": {
+              "payment_method": "UPI"
+            },
+            "expected_resolved_query": "I paid for my order using UPI and just returned the package.",
+            "actual_resolved_query": "I paid for my order using UPI and just returned the package.",
+            "query_rewrite_correct": true,
+            "requires_clarification": false,
+            "clarification_triggered": false,
+            "expected_status": "answerable",
+            "actual_status": "answerable",
+            "answerability_correct": true,
+            "expected_escalation": false,
+            "actual_escalation": false,
+            "escalation_correct": true,
+            "grounded_proxy_passed": true,
+            "answer": "Because you used UPI for payment, our policy states that refunds are credited within 24 to 48 hours after the return is processed [S2] [S3]. Once your returned package is received and passes the quality check, the refund will be sent back to the same UPI account or wallet you used for the purchase. If the refund does not appear within that timeframe, first verify your UPI transaction history and then reach out to our support team at support@example-demo-store.in or call 1800-000-0000 with your Order ID and Refund Reference Number for assistance [S1].",
+            "supplied_citation_map": {
+              "S1": "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_2",
+              "S2": "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1",
+              "S3": "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0",
+              "S4": "23658d90f0e58a7d1acd6445d28fe33e02109534bfc156b90f30d9511aab4333_1",
+              "S5": "9d1f439390296fdd9c9077723408ac7e4668b5d550e0b67777c7181b92d7d68c_0"
+            },
+            "cited_chunk_ids": [
+              "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1",
+              "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0",
+              "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_2"
+            ],
+            "expected_chunk_ids": [
+              "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_0",
+              "c45e39b4df35efb195906631c6c707a55d4c49cc6af1aaf8fd0088b899d6cacb_1"
+            ],
+            "exact_supplied_mapping_citations": 3,
+            "bidirectional_inline_consistent": true,
+            "overlap_proxy_citations": 3,
+            "relevant_gt_citations": 2,
+            "total_citations": 3,
+            "persistence_ok": true,
+            "pre_turn_history_messages": 0,
+            "pre_turn_history_tokens": 0,
+            "sliding_window_eviction_verified": null,
+            "evidence_tokens_used": 1252,
+            "effective_evidence_budget": 3000,
+            "within_token_budgets": true,
+            "execution_time_ms": 17417.13,
+            "stage_timings_ms": {
+              "intelligence_prompt_ms": 0.03,
+              "intelligence_llm_ms": 1964.24,
+              "intelligence_total_ms": 1964.31,
+              "retrieval_total_ms": 7295.37,
+              "context_evaluation_ms": 1002.21,
+              "context_evaluation_llm_ms": 1000.32,
+              "context_construction_ms": 1.63,
+              "prompt_construction_ms": 0.02,
+              "llm_generation_ms": 2557.3,
+              "response_validation_ms": 0.06,
+              "corrective_retry_ms": 0.0,
+              "rag_total_ms": 16605.95,
+              "conversation_total_ms": 17417.13
+            }
+          },
+          {
+            "scenario_id": "C02",
+            "turn_number": 2,
+            "customer_message": "How long will the refund take to reach my account?",
+            "status": "failed",
+            "api_success": false,
+            "error": "LLMRateLimitError: LLM rate limit exceeded."
+          },
+          {
+            "scenario_id": "C02",
+            "turn_number": 3,
+            "customer_message": "And who do I contact if it still hasn't arrived after that window?",
+            "status": "skipped",
+            "api_success": false,
+            "error": "Turn 2 failed: LLMRateLimitError: LLM rate limit exceeded."
+          }
+        ]
+      }
+    ]
+  },
+  "retrieval_improvement_experiment": {}
+}

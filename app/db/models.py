@@ -100,6 +100,15 @@ class Message(Base):
         ForeignKey("conversations.id", ondelete="CASCADE"),
         nullable=False,
     )
+    reply_to_message_id: Mapped[Optional[int]] = mapped_column(
+        Integer,
+        ForeignKey(
+            "messages.id",
+            name="fk_messages_reply_to_message_id",
+            ondelete="SET NULL",
+        ),
+        nullable=True,
+    )
     role: Mapped[str] = mapped_column(String(20), nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
     metadata_: Mapped[dict] = mapped_column("metadata", JSONB, nullable=False, default=dict)
@@ -112,5 +121,6 @@ class Message(Base):
     conversation: Mapped["Conversation"] = relationship("Conversation", back_populates="messages")
 
     __table_args__ = (
+        UniqueConstraint("reply_to_message_id", name="uq_messages_reply_to_message_id"),
         Index("ix_messages_conversation_created_id", "conversation_id", "created_at", "id"),
     )

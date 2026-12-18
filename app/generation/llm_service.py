@@ -299,6 +299,11 @@ class LLMService:
         base_messages = list(messages)
         total_latency_ms = 0.0
         last_error: Optional[BaseException] = None
+        acc_input_tokens: Optional[int] = None
+        acc_output_tokens: Optional[int] = None
+        acc_total_tokens: Optional[int] = None
+        usage_complete = True
+        structured_invocation_attempts = 0
 
         for attempt in range(2):
             attempt_messages = list(base_messages)
@@ -312,7 +317,7 @@ class LLMService:
                         )
                     )
                 )
-
+            structured_invocation_attempts += 1
             try:
                 structured_result, call_ms = self._execute_groq_call(
                     lambda client: client.with_structured_output(
@@ -325,6 +330,7 @@ class LLMService:
                 total_latency_ms = round(total_latency_ms + call_ms, 2)
 
                 if not isinstance(structured_result, dict):
+                    usage_complete = False
                     raise _RecoverableStructuredJSONError(
                         "LLM returned an invalid structured response envelope."
                     )
@@ -336,11 +342,29 @@ class LLMService:
                 input_tokens, output_tokens, total_tokens, finish_reason = (
                     self._extract_usage_and_metadata(raw_message)
                 )
+                
+                if (
+                    input_tokens is None
+                    or output_tokens is None
+                    or total_tokens is None
+                ):
+                    usage_complete = False
+
+                if input_tokens is not None:
+                    acc_input_tokens = (acc_input_tokens or 0) + input_tokens
+                if output_tokens is not None:
+                    acc_output_tokens = (acc_output_tokens or 0) + output_tokens
+                if total_tokens is not None:
+                    acc_total_tokens = (acc_total_tokens or 0) + total_tokens
 
                 if self._is_truncated(finish_reason):
                     self._warn_if_truncated(finish_reason, output_tokens)
                     if timings_out is not None:
                         timings_out["llm_generation_ms"] = total_latency_ms
+                        timings_out["structured_invocation_attempts"] = float(
+                            structured_invocation_attempts
+                        )
+                        timings_out["usage_complete"] = 1.0 if usage_complete else 0.0
                     raise LLMGenerationError(
                         "LLM structured response was truncated before completion."
                     )
@@ -368,6 +392,10 @@ class LLMService:
 
                 if timings_out is not None:
                     timings_out["llm_generation_ms"] = total_latency_ms
+                    timings_out["structured_invocation_attempts"] = float(
+                        structured_invocation_attempts
+                    )
+                    timings_out["usage_complete"] = 1.0 if usage_complete else 0.0
                     if attempt == 1:
                         timings_out["structured_schema_recovered"] = 1.0
 
@@ -382,15 +410,17 @@ class LLMService:
                 return (
                     validated_output,
                     raw_content,
-                    input_tokens,
-                    output_tokens,
-                    total_tokens,
+                    acc_input_tokens,
+                    acc_output_tokens,
+                    acc_total_tokens,
                     finish_reason,
                     total_latency_ms,
                 )
-
+                
             except _RecoverableStructuredJSONError as rec_exc:
                 last_error = rec_exc
+                if "json_validate_failed" in str(rec_exc):
+                    usage_complete = False
                 if attempt == 0:
                     logger.warning(
                         "Recoverable structured JSON failure in %s; retrying once (model=%s, error=%s)",
@@ -401,6 +431,10 @@ class LLMService:
                     continue
                 if timings_out is not None:
                     timings_out["llm_generation_ms"] = total_latency_ms
+                    timings_out["structured_invocation_attempts"] = float(
+                        structured_invocation_attempts
+                    )
+                    timings_out["usage_complete"] = 1.0 if usage_complete else 0.0
                 logger.error(
                     "Structured output failed after bounded recovery retry (%s, model=%s, latency=%.2f ms)",
                     operation_name,
@@ -417,6 +451,10 @@ class LLMService:
             except Exception:
                 if timings_out is not None:
                     timings_out["llm_generation_ms"] = total_latency_ms
+                    timings_out["structured_invocation_attempts"] = float(
+                        structured_invocation_attempts
+                    )
+                    timings_out["usage_complete"] = 1.0 if usage_complete else 0.0
                 raise
 
         fallback_msg = (

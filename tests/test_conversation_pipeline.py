@@ -1,3 +1,4 @@
+from types import SimpleNamespace
 from unittest.mock import patch
 from uuid import UUID, uuid4
 import pytest
@@ -83,6 +84,30 @@ def _mock_structured_gen(
     )
 
 
+def _mock_context_evaluation(
+    status: str = "sufficient",
+    missing_information: list[str] | None = None,
+    evidence_chunk_ids: list[str] | None = None,
+):
+    chunk_ids = evidence_chunk_ids or []
+    return SimpleNamespace(
+        evidence_status=status,
+        reason=f"Controlled test assessment: {status}",
+        missing_information=missing_information or [],
+        requires_customer_clarification=False,
+        clarification_question=None,
+        llm_called=False,
+        evidence_chunk_ids=chunk_ids,
+        included_chunk_count=len(chunk_ids),
+        excluded_due_to_budget_count=0,
+        input_tokens=None,
+        output_tokens=None,
+        total_tokens=None,
+        structured_invocation_attempts=0,
+        execution_time_ms=0.0,
+    )
+
+
 def test_multi_query_retrieval_merges_round_robin_and_deduplicates(db_session):
     session, _ = db_session
     queries = [
@@ -110,7 +135,7 @@ def test_multi_query_retrieval_merges_round_robin_and_deduplicates(db_session):
     )
 
     timings: dict[str, float] = {}
-    with patch("app.conversation.pipeline.retrieve_chunks", side_effect=[r1, r2]):
+    with patch("app.orchestration.nodes.retrieve_chunks", side_effect=[r1, r2]):
         merged, empty_queries = _execute_multi_query_retrieval(
             db=session,
             retrieval_queries=queries,
@@ -145,7 +170,7 @@ def test_end_to_end_conversational_turns_and_routing(db_session):
     with patch.object(
         conversation_intelligence_service, "analyze", return_value=greeting_intel
     ) as mock_analyze, patch(
-        "app.conversation.pipeline.retrieve_chunks"
+        "app.orchestration.nodes.retrieve_chunks"
     ) as mock_retrieve:
         resp1 = client.post(
             f"/api/v1/conversations/{conv_id}/messages",
@@ -169,7 +194,7 @@ def test_end_to_end_conversational_turns_and_routing(db_session):
     )
     with patch.object(
         conversation_intelligence_service, "analyze", return_value=ood_intel
-    ), patch("app.conversation.pipeline.retrieve_chunks") as mock_retrieve_ood:
+    ), patch("app.orchestration.nodes.retrieve_chunks") as mock_retrieve_ood:
         resp2 = client.post(
             f"/api/v1/conversations/{conv_id}/messages",
             json={"message": "Write a sorting script in Python"},
@@ -189,7 +214,7 @@ def test_end_to_end_conversational_turns_and_routing(db_session):
     )
     with patch.object(
         conversation_intelligence_service, "analyze", return_value=human_intel
-    ), patch("app.conversation.pipeline.retrieve_chunks") as mock_retrieve_human:
+    ), patch("app.orchestration.nodes.retrieve_chunks") as mock_retrieve_human:
         resp3 = client.post(
             f"/api/v1/conversations/{conv_id}/messages",
             json={"message": "Connect me to a human agent"},
@@ -210,7 +235,7 @@ def test_end_to_end_conversational_turns_and_routing(db_session):
     with patch.object(
         conversation_intelligence_service, "analyze", return_value=clarify_intel
     ) as mock_analyze_4, patch(
-        "app.conversation.pipeline.retrieve_chunks"
+        "app.orchestration.nodes.retrieve_chunks"
     ) as mock_retrieve_4:
         resp4 = client.post(
             f"/api/v1/conversations/{conv_id}/messages",
@@ -255,19 +280,41 @@ def test_end_to_end_conversational_turns_and_routing(db_session):
         escalation=False,
     )
 
-    with patch.object(
-        conversation_intelligence_service, "analyze", return_value=multi_intel
-    ), patch(
-        "app.conversation.pipeline.retrieve_chunks",
-        side_effect=[ret_refund, ret_mfa],
-    ), patch.object(
-        llm_service,
-        "generate_structured",
-        return_value=gen_out,
+    with (
+        patch.object(
+            conversation_intelligence_service,
+            "analyze",
+            return_value=multi_intel,
+        ),
+        patch(
+            "app.orchestration.nodes.retrieve_chunks",
+            side_effect=[ret_refund, ret_mfa],
+        ) as mock_retrieve_multi,
+        patch(
+            "app.orchestration.nodes.evaluate_retrieved_context",
+            return_value=_mock_context_evaluation(
+                status="sufficient",
+                evidence_chunk_ids=["c1", "c2"],
+            ),
+        ) as mock_evaluate,
+        patch(
+            "app.orchestration.nodes.refine_retrieval_queries_with_diagnostics"
+        ) as mock_refine,
+        patch.object(
+            llm_service,
+            "generate_structured",
+            return_value=gen_out,
+        ),
     ):
         resp5 = client.post(
             f"/api/v1/conversations/{conv_id}/messages",
-            json={"message": "What is the UPI refund timeline, how do I enable MFA, and let me talk to an agent?"},
+            json={
+                "message": (
+                    "What is the UPI refund timeline, "
+                    "how do I enable MFA, "
+                    "and let me talk to an agent?"
+                )
+            },
         )
 
     assert resp5.status_code == 200
@@ -285,7 +332,15 @@ def test_end_to_end_conversational_turns_and_routing(db_session):
     assert history[-1].metadata_["escalation_recommended"] is True
 
 
-def test_partial_evidence_empty_retrieval_and_budget_overflow(db_session):
+def test_partial_evidence_empty_retrieval_and_budget_overflow(
+    db_session,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    monkeypatch.setattr(
+        settings,
+        "MAX_RETRIEVAL_REFINEMENTS",
+        0,
+    )
     session, created_ids = db_session
     client = TestClient(app)
 
@@ -324,19 +379,40 @@ def test_partial_evidence_empty_retrieval_and_budget_overflow(db_session):
         unanswered=["Cryptocurrency billing refund policy"],
     )
 
-    with patch.object(
-        conversation_intelligence_service, "analyze", return_value=partial_intel
-    ), patch(
-        "app.conversation.pipeline.retrieve_chunks",
-        side_effect=[ret_hit, ret_miss],
-    ), patch.object(
-        llm_service,
-        "generate_structured",
-        return_value=partial_gen,
+    with (
+        patch.object(
+            conversation_intelligence_service,
+            "analyze",
+            return_value=partial_intel,
+        ),
+        patch(
+            "app.orchestration.nodes.retrieve_chunks",
+            side_effect=[ret_hit, ret_miss],
+        ) as mock_retrieve_partial,
+        patch(
+            "app.orchestration.nodes.evaluate_retrieved_context",
+            return_value=_mock_context_evaluation(
+                status="partially_sufficient",
+                missing_information=[
+                    "Cryptocurrency billing refund policy"
+                ],
+                evidence_chunk_ids=["c1"],
+            ),
+        ),
+        patch.object(
+            llm_service,
+            "generate_structured",
+            return_value=partial_gen,
+        ),
     ):
         resp_partial = client.post(
             f"/api/v1/conversations/{conv_id}/messages",
-            json={"message": "What is the UPI refund timeline and crypto refund policy?"},
+            json={
+                "message": (
+                    "What is the UPI refund timeline "
+                    "and crypto refund policy?"
+                )
+            },
         )
     assert resp_partial.status_code == 200
     assert resp_partial.json()["answerability_status"] == "partially_answerable"
@@ -356,7 +432,7 @@ def test_partial_evidence_empty_retrieval_and_budget_overflow(db_session):
     with patch.object(
         conversation_intelligence_service, "analyze", return_value=empty_intel
     ), patch(
-        "app.conversation.pipeline.retrieve_chunks",
+        "app.orchestration.nodes.retrieve_chunks",
         return_value=RetrievalResponse(
             query="Martian shipping",
             strategy="hybrid_rerank",
@@ -377,7 +453,7 @@ def test_partial_evidence_empty_retrieval_and_budget_overflow(db_session):
     with patch.object(
         conversation_intelligence_service, "analyze", return_value=empty_intel
     ), patch(
-        "app.conversation.pipeline.retrieve_chunks",
+        "app.orchestration.nodes.retrieve_chunks",
         return_value=RetrievalResponse(
             query="Martian shipping",
             strategy="hybrid_rerank",
@@ -467,15 +543,28 @@ def test_generation_failure_after_retrieval_preserves_customer_message_and_state
         raise LLMProviderUnavailableError("Groq generation outage")
 
     # Generation fails after successful retrieval -> 503, no open tx during LLM calls, customer message persisted
-    with patch.object(
-        conversation_intelligence_service, "analyze", side_effect=ok_analyze
-    ), patch(
-        "app.conversation.pipeline.retrieve_chunks",
-        return_value=retrieved,
-    ), patch.object(
-        llm_service,
-        "generate_structured",
-        side_effect=fail_generate,
+    with (
+        patch.object(
+            conversation_intelligence_service,
+            "analyze",
+            side_effect=ok_analyze,
+        ),
+        patch(
+            "app.orchestration.nodes.retrieve_chunks",
+            return_value=retrieved,
+        ),
+        patch(
+            "app.orchestration.nodes.evaluate_retrieved_context",
+            return_value=_mock_context_evaluation(
+                status="sufficient",
+                evidence_chunk_ids=["c1"],
+            ),
+        ),
+        patch.object(
+            llm_service,
+            "generate_structured",
+            side_effect=fail_generate,
+        ),
     ):
         resp = client.post(
             f"/api/v1/conversations/{conv_id}/messages",

@@ -68,6 +68,7 @@ PERFORM ALL SIX TASKS IN ONE PASS:
 - Generate up to 3 standalone, self-contained knowledge-base search queries in `retrieval_queries`, each paired with its corresponding actionable `intent`.
   - Prioritize coverage of distinct actionable intents within the three-query limit.
   - Every `intent` inside `retrieval_queries` MUST also appear in `intents`, and MUST NOT be a non-retrieval intent (`context_only`, `greeting`, `out_of_domain`, `human_support`, `unknown`).
+  - For mixed requests combining a policy/support inquiry with a non-retrieval intent (e.g., `human_support`), keep both intents in `intents` but generate `retrieval_queries` ONLY for the actionable policy intent (e.g., for "What is your refund policy? Also connect me to a human agent.", set `intents: ["refund_return", "human_support"]` and `retrieval_queries: [{"intent": "refund_return", "query": "refund policy"}]`).
   - Each query must include resolved nouns, conditions, and relevant entities so a stateless retriever can find the exact policy without seeing chat history.
   - When `requires_clarification` is `false` and at least one actionable support intent is present, you MUST provide at least one retrieval query.
   - Pass `retrieval_queries: []` ONLY when `requires_clarification` is `true`, or when all identified intents are non-retrieval intents (`context_only`, `greeting`, `out_of_domain`, `human_support`, `unknown`).

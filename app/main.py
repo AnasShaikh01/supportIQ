@@ -10,6 +10,8 @@ from app.db.database import engine
 from app.db.models import Base
 from app.db.session import get_db
 from app.conversation.routes import router as conversation_router
+from app.orchestration.checkpoint import checkpoint_manager
+from app.orchestration.graph import configure_graph_checkpointer
 from app.services.knowledge_service import knowledge_service
 from app.ingestion.loader import DocumentExtractionError
 from app.retrieval.schemas import RetrievalQuery, RetrievalResponse
@@ -25,6 +27,7 @@ from app.generation import (
     LLMTimeoutError,
 )
 
+
 def _configure_application_logging() -> None:
     """
     Ensure application loggers under the 'app' namespace emit INFO logs cleanly
@@ -37,18 +40,28 @@ def _configure_application_logging() -> None:
         )
     logging.getLogger("app").setLevel(logging.INFO)
 
+
 _configure_application_logging()
 
 logger = logging.getLogger(__name__)
 
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    # Creates only missing tables without altering or dropping existing ones
-    Base.metadata.create_all(bind=engine)
-    yield
+    try:
+        # Creates only missing tables without altering or dropping existing ones
+        Base.metadata.create_all(bind=engine)
+        saver = checkpoint_manager.startup()
+        configure_graph_checkpointer(saver)
+        yield
+    finally:
+        configure_graph_checkpointer(None)
+        checkpoint_manager.shutdown()
+
 
 app = FastAPI(title=settings.PROJECT_NAME, lifespan=lifespan)
 app.include_router(conversation_router, prefix=settings.API_V1_STR)
+
 
 class IngestionResponse(BaseModel):
     document_id: str
@@ -56,6 +69,7 @@ class IngestionResponse(BaseModel):
     status: str
     chunks_ingested: int
     is_duplicate: bool
+
 
 @app.get("/health", status_code=status.HTTP_200_OK)
 def health_check(db: Session = Depends(get_db)):
@@ -67,7 +81,13 @@ def health_check(db: Session = Depends(get_db)):
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Database connection unavailable",
         )
-    return {"status": "healthy", "service": settings.PROJECT_NAME, "database": "connected"}
+    return {
+        "status": "healthy",
+        "service": settings.PROJECT_NAME,
+        "database": "connected",
+        "checkpointing": "enabled" if checkpoint_manager.is_initialized else "disabled",
+    }
+
 
 @app.post(
     f"{settings.API_V1_STR}/ingest",

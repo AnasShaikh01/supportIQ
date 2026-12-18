@@ -1,4 +1,4 @@
-from typing import Set, Literal, Optional
+from typing import Literal, Optional, Set
 from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -43,6 +43,15 @@ class Settings(BaseSettings):
     MAX_RECENT_MESSAGES: int = 10
     CONVERSATION_HISTORY_TOKEN_BUDGET: int = 1500
 
+    # Phase 5: LangGraph Agentic Orchestration & Checkpointing Settings
+    MAX_RETRIEVAL_REFINEMENTS: int = 1
+    MAX_GENERATION_CORRECTIONS: int = 1  # Matches Phase 4 MAX_GENERATION_ATTEMPTS = 2 (1 initial + 1 retry)
+    GRAPH_RECURSION_LIMIT: int = 40
+    ORCHESTRATION_DIAGNOSTICS_ENABLED: bool = True
+    ORCHESTRATION_DEBUG_LOGGING: bool = False
+    GRAPH_CHECKPOINT_ENABLED: bool = True
+    GRAPH_CHECKPOINT_DB_URL: Optional[str] = None
+
     model_config = SettingsConfigDict(
         env_file=".env",
         case_sensitive=True,
@@ -52,6 +61,19 @@ class Settings(BaseSettings):
     @property
     def MAX_FILE_BYTES(self) -> int:
         return self.MAX_FILE_SIZE_MB * 1024 * 1024
+
+    @property
+    def resolved_checkpoint_db_url(self) -> str:
+        raw_url = (
+            self.GRAPH_CHECKPOINT_DB_URL.strip()
+            if isinstance(self.GRAPH_CHECKPOINT_DB_URL, str) and self.GRAPH_CHECKPOINT_DB_URL.strip()
+            else self.DATABASE_URL.strip()
+        )
+        if raw_url.startswith("postgresql+psycopg://"):
+            return "postgresql://" + raw_url[len("postgresql+psycopg://"):]
+        if raw_url.startswith("postgres://"):
+            return "postgresql://" + raw_url[len("postgres://"):]
+        return raw_url
 
     @model_validator(mode="after")
     def validate_chunking(self):
@@ -95,6 +117,16 @@ class Settings(BaseSettings):
             raise ValueError("CONVERSATION_HISTORY_TOKEN_BUDGET must be strictly greater than 0")
         if self.CONVERSATION_HISTORY_TOKEN_BUDGET > self.LLM_CONTEXT_WINDOW:
             raise ValueError("CONVERSATION_HISTORY_TOKEN_BUDGET cannot exceed LLM_CONTEXT_WINDOW")
+        return self
+
+    @model_validator(mode="after")
+    def validate_orchestration_settings(self):
+        if self.MAX_RETRIEVAL_REFINEMENTS < 0:
+            raise ValueError("MAX_RETRIEVAL_REFINEMENTS must be >= 0")
+        if self.MAX_GENERATION_CORRECTIONS < 0:
+            raise ValueError("MAX_GENERATION_CORRECTIONS must be >= 0")
+        if self.GRAPH_RECURSION_LIMIT < 5:
+            raise ValueError("GRAPH_RECURSION_LIMIT must be >= 5")
         return self
 
 

@@ -187,6 +187,34 @@ class StructuredIntelligenceOutput(BaseModel):
         description="Single concise clarifying question when requires_clarification is true; null otherwise",
     )
 
+    @model_validator(mode="before")
+    @classmethod
+    def strip_non_retrieval_intent_queries(cls, data: Any) -> Any:
+        if not isinstance(data, dict):
+            return data
+
+        raw_queries = data.get("retrieval_queries")
+        if not isinstance(raw_queries, list):
+            return data
+
+        non_retrieval_values = {intent.value for intent in NON_RETRIEVAL_INTENTS}
+        filtered_queries = []
+        for item in raw_queries:
+            intent_val = item.get("intent") if isinstance(item, dict) else getattr(item, "intent", None)
+            if isinstance(intent_val, IntentType):
+                is_non_retrieval = intent_val in NON_RETRIEVAL_INTENTS
+            elif isinstance(intent_val, str):
+                is_non_retrieval = intent_val in non_retrieval_values
+            else:
+                is_non_retrieval = False
+
+            if not is_non_retrieval:
+                filtered_queries.append(item)
+
+        normalized = dict(data)
+        normalized["retrieval_queries"] = filtered_queries
+        return normalized
+
     @field_validator("resolved_query")
     @classmethod
     def validate_resolved_query(cls, value: str) -> str:
