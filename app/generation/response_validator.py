@@ -103,10 +103,14 @@ def validate_structured_response(
                 errors.append("partially_answerable responses must not include a clarification_question.")
 
         elif status == AnswerabilityStatus.INSUFFICIENT_CONTEXT:
-            if has_citations:
-                errors.append("insufficient_context responses must not include citations.")
-            if has_clarification:
-                errors.append("insufficient_context responses must not include a clarification_question.")
+          if has_clarification:
+              errors.append(
+                  "insufficient_context responses must not include a clarification_question."
+              )
+          if not has_citations and _FACTUAL_QUANTIFIER_PATTERN.search(answer_for_checks):
+              errors.append(
+                  "insufficient_context responses making specific factual claims must include citations."
+              )
 
         elif status == AnswerabilityStatus.OUT_OF_DOMAIN:
             if has_citations:

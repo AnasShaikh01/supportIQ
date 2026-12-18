@@ -275,15 +275,18 @@ def _build_direct_response_payload(
     has_human_support = IntentType.HUMAN_SUPPORT in intents
 
     if state.get("requires_clarification", False):
-        clarification_q = state.get("clarification_question") or UNKNOWN_INTENT_CLARIFICATION
-        return (
-            clarification_q,
-            AnswerabilityStatus.CLARIFICATION_REQUIRED,
-            clarification_q,
-            has_human_support,
-            "Customer requested human support alongside ambiguous request" if has_human_support else None,
-            "clarification_needed",
-        )
+      clarification_q = state.get("clarification_question") or UNKNOWN_INTENT_CLARIFICATION
+      answer = clarification_q
+      if has_human_support and HUMAN_SUPPORT_NOTE not in answer:
+          answer = f"{answer}\n\n{HUMAN_SUPPORT_NOTE}"
+      return (
+          answer,
+          AnswerabilityStatus.CLARIFICATION_REQUIRED,
+          clarification_q,
+          has_human_support,
+          "Customer requested human support alongside ambiguous request" if has_human_support else None,
+          "clarification_needed",
+      )
 
     non_retrieval_set = set(intents)
     if not non_retrieval_set:
